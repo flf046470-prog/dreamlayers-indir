@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>TAILWIND</title>
+<meta name="theme-color" content="#0b1418">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ink:#eef4f6;--mut:#b9c8cf;--teal:#46c2d8;--rust:#f08a5a;--gold:#ffc23d;--bg:#0b1418}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+[hidden]{display:none!important}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(11,18,24,.35),rgba(11,18,24,.92));z-index:5;padding:20px}
+.card{max-width:640px;width:100%;text-align:center}
+h1{font-size:clamp(64px,12vw,128px);line-height:.9;margin:0;font-weight:800;letter-spacing:.02em}
+.tag{color:var(--mut);font-size:22px;margin:10px 0 28px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:48px;padding:10px 26px;font-size:24px;font-weight:700;background:var(--teal);color:#041418}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--teal)}
+button:disabled{opacity:.35;cursor:not-allowed}
+#vrbtn{background:var(--rust);color:#1a0904;font-size:28px;padding:14px 40px;margin-bottom:18px}
+.armory{margin-top:16px;background:transparent;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.armory small{display:block;font-size:16px;font-weight:600;color:var(--mut)}
+.keys{margin-top:26px;color:var(--mut);font-size:18px;line-height:1.7}
+kbd{display:inline-block;min-width:26px;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.12);color:var(--ink);font:600 15px/24px "Barlow Condensed",sans-serif}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9}
+#loading .bar{width:240px;height:6px;background:#22303a;border-radius:3px;overflow:hidden;margin-top:14px}
+#loadbar{height:100%;width:0;background:var(--teal);transition:width .2s}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;background:rgba(10,14,18,.6);padding:6px 18px;border-radius:10px;font-weight:700;font-size:28px}
+.top .t0{color:#f08a5a}.top .t1{color:#7ca0f0}
+#timer{min-width:86px;text-align:center;color:var(--ink)}
+#alive{position:absolute;top:62px;left:50%;transform:translateX(-50%);color:var(--mut);font-size:18px}
+.bl{position:absolute;left:24px;bottom:20px}.br{position:absolute;right:24px;bottom:20px;text-align:right}
+.big{font-size:56px;font-weight:800;line-height:1}
+.small{font-size:18px;color:var(--mut)}
+#money{color:#7fe08a;font-size:28px;font-weight:700}
+#role{position:absolute;left:24px;top:16px;font-size:20px;color:#ffd08a}
+#obj{position:absolute;top:92px;left:50%;transform:translateX(-50%);font-size:22px;font-weight:700;letter-spacing:.06em;color:var(--ink);background:rgba(10,14,18,.5);padding:2px 14px;border-radius:8px}
+#feed{position:absolute;right:20px;top:16px;font-size:19px;text-align:right}
+#feed div{background:rgba(10,14,18,.55);padding:2px 10px;border-radius:6px;margin-bottom:4px}
+.cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+.cross:before,.cross:after{content:"";position:absolute;background:#d6fff8;box-shadow:0 0 2px #000}
+.cross:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
+.cross:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%)}
+#hitm{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%) rotate(45deg);opacity:0;border:2px solid #fff;border-radius:2px;clip-path:polygon(0 0,30% 0,30% 30%,70% 30%,70% 0,100% 0,100% 30%,70% 30%,70% 70%,100% 70%,100% 100%,70% 100%,70% 70%,30% 70%,30% 100%,0 100%,0 70%,30% 70%,30% 30%,0 30%)}
+#hitm.head{border-color:#ff5a45}
+#prog{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:260px;height:10px;background:rgba(0,0,0,.6);border-radius:5px;overflow:hidden}
+#progbar{height:100%;background:#ffb347}
+#end .tokens{color:var(--gold);font-size:24px;margin-top:6px}
+#dead{position:absolute;inset:0;background:rgba(80,0,0,.25)}
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 8px #000}
+#msg b{display:block;font-size:clamp(44px,7vw,84px);font-weight:800;line-height:1}
+#msg span{font-size:24px}
+#buy .card{background:rgba(13,20,24,.95);border-radius:16px;padding:26px;box-shadow:inset 0 0 0 2px rgba(242,162,64,.5)}
+#buylist{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#buy .card{max-width:760px}
+#buylist button{min-height:42px;padding:6px 16px;font-size:20px}
+#nades{margin-top:6px;font-size:17px;color:var(--ink)}#nades span{margin-left:8px}#nades span.off{opacity:.3}
+#buylist small{display:block;opacity:.6;font-size:.75em;text-transform:uppercase;letter-spacing:.08em}
+#buylist button.own{box-shadow:inset 0 0 0 2px #7fe08a}
+#buylist button{display:flex;align-items:center;gap:14px;text-align:left;justify-content:space-between}
+#buylist span{flex:1}
+#end .score{font-size:64px;font-weight:800}
+/* capture overlays (trailer) */
+#cap{position:fixed;left:0;right:0;bottom:9%;text-align:center;font-size:58px;font-weight:700;letter-spacing:.01em;opacity:0;text-shadow:0 3px 18px rgba(0,0,0,.85);z-index:6}
+#logo{position:fixed;inset:0;display:grid;place-items:center;align-content:center;opacity:0;z-index:6;text-align:center;pointer-events:none}
+#logo b{font-size:210px;font-weight:800;line-height:.85;letter-spacing:.02em;text-shadow:0 6px 40px rgba(0,0,0,.7)}
+#logo i{font-style:normal;font-size:44px;color:#d8f4fa;text-shadow:0 2px 12px #000}
+#logo.end{background:radial-gradient(ellipse at center,rgba(11,18,24,.55),rgba(11,18,24,.9))}
+body.capture #hud,body.capture .overlay,body.capture #msg{display:none!important}
+@media (max-width:600px){.top{font-size:22px}.big{font-size:40px}#feed{display:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="loading"><div style="text-align:center"><div style="font-size:48px;font-weight:800">TAILWIND</div><div class="bar"><div id="loadbar"></div></div></div></div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="card">
+    <h1>TAILWIND</h1>
+    <p class="tag">5v5 cargo escort on a regional airfield. Stay next to the aircraft tug to push its cargo into Hangar 3 — or stand on it and stop the push.</p>
+    <button id="vrbtn" hidden>Enter VR</button>
+    <div id="vrnote" class="small" style="margin-bottom:18px">Play on Meta Quest for the full experience — or try it here.</div>
+    <div class="row"><button data-level="easy" class="ghost">Easy</button><button data-level="normal">Normal</button><button data-level="hard" class="ghost">Hard</button></div>
+    <button class="armory" data-act="armory">Armory · supply crates<small><span class="tokens">500</span> tokens — earned by playing, odds shown before opening</small></button>
+    <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse aim · click fire · <kbd>R</kbd> reload · <kbd>B</kbd> buy · stand by the tug to push / block · <kbd>G</kbd> frag · <kbd>F</kbd> flash · <kbd>C</kbd> smoke · <kbd>Shift</kbd> walk / short throw</div>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div class="top"><span class="t0" id="sc0">0</span><span id="timer">2:20</span><span class="t1" id="sc1">0</span></div>
+  <div id="alive"></div>
+  <div id="role"></div>
+  <div id="obj"></div>
+  <div id="feed"></div>
+  <div class="cross"></div><div id="hitm"></div>
+  <div id="prog" hidden><div id="progbar"></div></div>
+  <div class="bl"><div class="big" id="hp">100</div><div class="small">health · armor <span id="armor">0</span></div><div id="money">$800</div></div>
+  <div class="br"><div class="big" id="ammo">12 / 48</div><div class="small" id="wname"></div><div id="nades"></div></div>
+  <div id="dead" hidden></div>
+</div>
+<div id="msg" hidden><b></b><span></span></div>
+
+<div id="buy" class="overlay" hidden>
+  <div class="card"><div style="font-size:44px;font-weight:800">Buy</div><div id="buymoney" style="color:#7fe08a;font-size:28px"></div>
+    <div id="buylist"></div><button class="ghost" data-act="closebuy">Close (B)</button></div>
+</div>
+
+<div id="end" class="overlay" hidden>
+  <div class="card"><h2 style="font-size:96px;margin:0;font-weight:800">Victory</h2><div class="score"></div><div class="kd small"></div><div class="tokens"></div>
+    <div class="row" style="margin-top:24px"><button data-act="again">Play again</button><button class="ghost" data-act="armory">Armory</button><button class="ghost" data-act="menu">Menu</button></div></div>
+</div>
+
+<div id="cap"></div>
+<div id="logo" hidden><b>TAILWIND</b><i>Tactical VR shooter · Meta Quest</i></div>
+
+<script type="module" src="js/game.js"></script>
+<script>if('serviceWorker' in navigator && !location.search.includes('capture')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

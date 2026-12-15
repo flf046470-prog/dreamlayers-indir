@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAILWIND — VR tactical shooter for Meta Quest</title>
+<meta name="description" content="5v5 cargo escort across a regional airfield at golden hour. Push an aircraft tug and its cargo dolly up the taxiway into Hangar 3, or stop it cold. Ten guns including a railgun, a flamethrower, a crossbow and a rocket launcher, plus supply crates you earn by playing.">
+<meta property="og:title" content="TAILWIND"><meta property="og:description" content="Push the cargo. Hold the hangar.">
+<meta property="og:image" content="media/og.jpg">
+<link rel="icon" href="media/icon_512.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: a tactical poster at dusk — terse, confident, all action.
+   IDEA: the page behaves like the game's own HUD: score strip, round timer, buy menu.
+   PICTURE: full-bleed captured gameplay video, then a 360° look around the yard.
+   COLOUR and TYPE: deep harbour night #14110f, warm ink, teal team colour, rust for the enemy and the price; Barlow Condensed.
+   LAYOUT: video hero, HUD-like strip, features, gallery, 360 view, specs + controls, FAQ, footer. */
+:root{color-scheme:dark;--bg:#14110f;--ink:#f4efe8;--mut:#b9b1a2;--a:#ffb03a;--b:#7cc4e8;--line:rgba(243,237,226,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Barlow Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed","Barlow Condensed","Arial Narrow",Arial,sans-serif}
+a{color:var(--a)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero video,.hero img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(13,20,24,.15) 0%,rgba(13,20,24,.25) 45%,var(--bg) 100%)}
+p.lede{max-width:34ch;font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:#d9e2e4;margin:0 0 26px;text-shadow:0 2px 12px rgba(0,0,0,.7)}p.lede:empty{display:none}
+.hero .wrap{padding-bottom:clamp(36px,7vh,80px);width:100%}
+h1{font-size:clamp(64px,13vw,168px);line-height:.86;margin:0;font-weight:800;letter-spacing:.01em;text-wrap:balance}
+.tag{font-size:clamp(22px,3vw,32px);font-weight:600;margin:12px 0 10px;max-width:30ch}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:12px 26px;border-radius:10px;background:var(--a);color:#0b1215;font-weight:700;font-size:22px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.note{margin:18px 0 0;color:var(--mut);font-size:17px;max-width:46ch}
+.price{font-size:24px;font-weight:800;color:var(--b);white-space:nowrap}
+.strip{border-block:1px solid var(--line);background:rgba(0,0,0,.25)}
+.strip ul{display:flex;flex-wrap:wrap;gap:8px 34px;list-style:none;margin:0;padding:16px 0;font-size:20px;font-weight:600}
+.strip li b{color:var(--a)}
+section{padding:clamp(48px,7vw,96px) 0}section.wrap{padding-top:clamp(40px,6vw,84px);padding-bottom:0}main>section.wrap:first-child{padding-top:clamp(28px,4vw,48px)}main{padding-bottom:clamp(48px,7vw,96px)}
+h2{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 22px;font-weight:800;text-wrap:balance}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;list-style:none;padding:0;margin:0}
+.feat li{border-top:3px solid var(--a);padding-top:16px}.feat li:nth-child(2){border-color:var(--b)}
+.feat h3{font-size:28px;margin:0 0 6px;line-height:1.1}.feat p{margin:0;color:var(--mut);font-size:19px}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start}
+.about p{font-size:19px;max-width:62ch;margin:0 0 14px}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.gallery figure{flex:0 0 min(86%,900px);margin:0;scroll-snap-align:start}
+.gallery img{width:100%;height:auto;display:block;border-radius:10px;aspect-ratio:16/9;object-fit:cover}
+.gnav{display:flex;gap:10px;margin-top:12px}.gnav button{min-width:48px;min-height:48px;border-radius:10px;border:0;background:rgba(243,237,226,.1);color:var(--ink);font-size:24px;cursor:pointer}
+.pano{position:relative;height:min(70vh,620px);border-radius:12px;overflow:hidden;background:#000;cursor:grab;touch-action:none}
+.pano canvas{width:100%;height:100%;display:block}
+.pano .hint{position:absolute;left:16px;bottom:14px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;font-size:17px;pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:19px}th,td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;width:38%;padding-right:16px}
+.controls{list-style:none;padding:0;margin:0;display:grid;gap:10px}.controls li{display:flex;gap:14px;align-items:center;font-size:19px}
+kbd{display:inline-block;min-width:110px;padding:4px 10px;border-radius:6px;background:rgba(63,183,198,.16);color:var(--ink);font:600 17px/1.4 "Barlow Condensed",sans-serif;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-size:22px;font-weight:700}details p{color:var(--mut);margin:8px 0 0;font-size:19px}
+.trailer video{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;background:#000}
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:17px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <video autoplay muted loop playsinline poster="media/trailer_poster.jpg" src="media/hero_loop.mp4"></video>
+  <div class="wrap">
+    <h1>TAILWIND</h1>
+    <p class="tag">Push the cargo. Hold the hangar.</p><p class="lede">Five against five on an airfield at golden hour. One tug, one hangar, ten guns.</p>
+    <div class="cta"><a class="btn" id="get" href="#get">Coming soon to Meta Quest</a><span class="price">$0.99</span><a class="btn ghost" href="#trailer">Watch trailer</a></div>
+    
+  </div>
+</header>
+<div class="strip"><div class="wrap"><ul><li><b>5v5</b> squads</li><li><b>85 m</b> escort route</li><li><b>2</b> checkpoints, +30 s</li><li><b>10</b> guns</li><li><b>4</b> new weapon types</li></ul></div></div>
+<main>
+<section class="wrap"><ul class="feat"><li><h3>Cargo escort</h3><p>Push a tug and its cargo dolly 85 m into Hangar 3. It only moves with attackers beside it and stops when a defender gets close.</p></li><li><h3>10 guns, 4 new types</h3><p>A charging railgun that pierces, a flamethrower, a silent crossbow and an arcing rocket launcher, plus a burst rifle, an auto shotgun and a .338 sniper.</p></li><li><h3>Earned supply crates</h3><p>Open crates with tokens you earn by playing. Five rarity tiers, odds shown before every opening, no real-money purchases.</p></li><li><h3>An airfield at golden hour</h3><p>Hangar, control tower, terminal, fire station and fuel farm, with a freighter and the runway beyond the fence, lit in Blender.</p></li></ul></section>
+<section class="wrap trailer" id="trailer"><h2>Trailer</h2><video controls preload="metadata" poster="media/trailer_poster.jpg" src="media/trailer.mp4"></video></section>
+<section class="wrap about"><div><h2>Push the cargo. Hold the hangar.</h2><p>TAILWIND is a round-based 5v5 tactical shooter made for Meta Quest, fought across the apron of a small regional airfield as the sun goes down. The attackers have to escort a cargo convoy, an aircraft tug towing a dolly with an air-cargo container, 85 metres up the taxiway: past the fuel farm, between the control tower and the terminal, around the fire station and into Hangar 3. Defenders win by stopping it until the clock runs out or by taking out the whole escort team.</p><p>The tug only rolls while attackers stand next to it, and it speeds up as more of them crowd around. If a defender gets close it stops and the beacon turns red. Two checkpoints along the route each add thirty seconds to the clock and bring up to three fallen attackers back into the fight behind the dolly. Defenders hold cover points ahead of the convoy, and one of them steps in front of the tug to block it.</p><p>Ten guns, all modelled in Blender, including four new types for the series: the Tempest RG railgun, which charges before every shot and pierces several enemies in a line; the Kiln FT-4 flamethrower, which sets targets alight; the Shrike XB crossbow, a silent bolt that drops over distance and sticks in walls; and the Condor RL rocket launcher, which fires an arcing rocket with a blast radius. They join the Merlin 9 pistol, the Swift V9 SMG, the Harrier AS-12 auto shotgun, the Gannet 7.62 rifle, the Petrel B3 burst rifle and the Albatross .338 sniper rifle. Fire rate, recoil, magazine size, armor penetration and damage falloff are different for each one.</p><p>Supply crates: earn tokens by playing (kills, headshots, objectives, rounds and match wins) and open TAILWIND SUPPLY crates in the armory for weapon finishes in five rarity tiers. The odds are shown before every opening: Standard 62%, Select 25%, Rare 9%, Elite 3.5% and Mythic 0.5%. Crates cannot be bought with real money and there are no in-app purchases.</p><p>Frag, flash and smoke grenades are thrown with your hand, and the AI throws them too: attackers smoke the route ahead of a stalled tug, and defenders frag the escort. Play with four AI teammates against five AI opponents on Easy, Normal or Hard. Money carries between rounds; first to five rounds wins and teams switch sides at halftime.</p><p>The airfield was built and lit in Blender: Hangar 3 with its sliding doors and portal frames, the control tower, the terminal with its glass curtain wall, the fire station, the fuel farm, ULD containers and baggage carts, a catering truck, an airstair, a parked high-wing plane, and beyond the fence a twin-jet freighter, the runway and tree lines in autumn colours, all under a baked low evening sun.</p></div>
+  <div><h2>Specs</h2><table><tr><th>Genre</th><td>Tactical shooter</td></tr><tr><th>Players</th><td>Single player (1 + 4 AI vs 5 AI)</td></tr><tr><th>Comfort</th><td>Moderate (smooth locomotion, snap turn)</td></tr><tr><th>Controllers</th><td>Meta Quest Touch controllers</td></tr><tr><th>Play area</th><td>Standing or seated</td></tr><tr><th>Headsets</th><td>Meta Quest 2, Quest 3, Quest 3S, Quest Pro</td></tr><tr><th>Languages</th><td>English</td></tr><tr><th>Internet</th><td>Not required after first launch</td></tr></table></div></section>
+<section class="wrap"><h2>Screenshots</h2><div class="gallery" id="gal"><figure><img src="media/01.jpg" alt="TAILWIND screenshot 1" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/02.jpg" alt="TAILWIND screenshot 2" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/03.jpg" alt="TAILWIND screenshot 3" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/04.jpg" alt="TAILWIND screenshot 4" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/05.jpg" alt="TAILWIND screenshot 5" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/06.jpg" alt="TAILWIND screenshot 6" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/07.jpg" alt="TAILWIND screenshot 7" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/08.jpg" alt="TAILWIND screenshot 8" loading="lazy" width="2560" height="1440"></figure></div><div class="gnav"><button aria-label="Previous screenshot" data-g="-1">‹</button><button aria-label="Next screenshot" data-g="1">›</button></div></section>
+<section class="wrap"><h2>Look around the airfield</h2><div class="pano" id="pano" data-src="media/pano_360.jpg"><canvas></canvas><div class="hint">Drag to look around in 360°</div></div></section>
+<section class="wrap cols"><div><h2>Controls</h2><ul class="controls"><li><kbd>Left stick</kbd><span>Move</span></li><li><kbd>Right stick</kbd><span>Snap turn</span></li><li><kbd>Trigger</kbd><span>Fire (hold to charge the railgun)</span></li><li><kbd>A</kbd><span>Reload</span></li><li><kbd>B</kbd><span>Buy menu (buy time)</span></li><li><kbd>Stand next to the tug</kbd><span>Push the cargo (attack) / stop it (defend)</span></li><li><kbd>Left trigger</kbd><span>Throw grenade</span></li><li><kbd>Y</kbd><span>Choose grenade</span></li></ul></div><div><h2>FAQ</h2><details><summary>Is there multiplayer?</summary><p>TAILWIND is a single-player experience with AI squads. Online play is not included.</p></details><details><summary>How does the escort work?</summary><p>The tug moves while attackers are next to it and stops when a defender is close. Two checkpoints add 30 seconds each and bring up to three fallen attackers back. Reach Hangar 3 to win the round.</p></details><details><summary>Can I buy supply crates with real money?</summary><p>No. Crates are opened only with tokens you earn by playing. There are no in-app purchases, and the odds are shown before every opening.</p></details><details><summary>What are the crate odds?</summary><p>Standard 62%, Select 25%, Rare 9%, Elite 3.5%, Mythic 0.5%.</p></details><details><summary>Do I need a big play space?</summary><p>No. You can play standing or seated; movement uses the thumbstick.</p></details><details><summary>Does it collect my data?</summary><p>No. The game stores your settings and armory only on your headset and sends nothing to us.</p></details></div></section>
+</main>
+<footer><div class="wrap"><span>© Dream Layers Studio. TAILWIND is an original game.</span><span><a href="privacy.html">Privacy policy</a> · <a href="mailto:senkadir377@gmail.com">Support</a> (senkadir377@gmail.com)</span></div></footer>
+<script>
+{
+  const gal = document.getElementById('gal');
+  const go = d => { if (!gal) return; const w = gal.firstElementChild.getBoundingClientRect().width + 14; gal.scrollBy({left: d * w, behavior: 'smooth'}); };
+  document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => go(+b.dataset.g)));
+  if (gal) gal.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') go(1); if (ev.key === 'ArrowLeft') go(-1); });
+  // minimal WebGL 360° viewer (no libraries)
+  const box = document.getElementById('pano');
+  if (box) {
+    const cv = box.querySelector('canvas'), gl = cv.getContext('webgl');
+    const img = new Image(); img.src = box.dataset.src;
+    let yaw = 0.0, pitch = 0, fov = 1.25, drag = null, auto = true;
+    const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+    const fs = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,fov,asp;void main(){vec3 d=normalize(vec3(v.x*tan(fov/2.)*asp,v.y*tan(fov/2.),-1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(lon/6.2831853+.5,.5-lat/3.1415927));}';
+    if (gl) {
+      const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const U = n => gl.getUniformLocation(pr, n);
+      img.onload = () => {
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const draw = () => {
+          const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio;
+          if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+          gl.viewport(0, 0, w, h);
+          if (auto && !still) yaw += 0.0012;
+          gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.uniform1f(U('asp'), w / h);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(draw);
+        }; draw();
+      };
+      box.addEventListener('pointerdown', ev => { drag = [ev.clientX, ev.clientY, yaw, pitch]; auto = false; box.setPointerCapture(ev.pointerId); });
+      box.addEventListener('pointermove', ev => { if (!drag) return; yaw = drag[2] - (ev.clientX - drag[0]) * 0.005; pitch = Math.max(-1.4, Math.min(1.4, drag[3] + (ev.clientY - drag[1]) * 0.005)); });
+      box.addEventListener('pointerup', () => drag = null);
+      box.addEventListener('wheel', ev => { ev.preventDefault(); fov = Math.max(0.6, Math.min(1.8, fov + ev.deltaY * 0.001)); }, {passive: false});
+    }
+  }
+}
+</script>
+</body>
+</html>
