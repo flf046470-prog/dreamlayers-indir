@@ -1,0 +1,15 @@
+{
+  "name": "DEEPGLASS",
+  "short_name": "DEEPGLASS",
+  "description": "VR survival horror in a sealed 1930s seaside aquarium: fuel the generator, raise the shutter and stay alive while something pale from the deep tank hunts you by sound and by light.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#04141b",
+  "theme_color": "#04141b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
