@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>NIGHTSAFE</title>
+<meta name="theme-color" content="#0a0f1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ink:#eef0f4;--mut:#9aa7b8;--brass:#d8a948;--red:#ff3d4a;--bg:#0a0f1c;--panel:rgba(10,15,28,.82)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 "Barlow Condensed","Arial Narrow",Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+[hidden]{display:none!important}
+.disp{font-family:"Syncopate","Barlow Condensed",sans-serif;font-weight:700;letter-spacing:.06em}
+.mono{font-family:"IBM Plex Mono",monospace}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,rgba(10,15,28,.35),rgba(10,15,28,.94));z-index:5;padding:20px}
+.card{max-width:680px;width:100%;text-align:center}
+.mark{width:84px;height:84px;margin:0 auto 14px;display:block}
+h1{font:700 clamp(40px,8vw,92px)/.95 "Syncopate","Barlow Condensed",sans-serif;letter-spacing:.06em;margin:0;color:var(--brass)}
+.tag{color:var(--mut);font-size:22px;margin:12px 0 26px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;min-height:48px;padding:10px 26px;font-size:24px;font-weight:700;background:var(--brass);color:#0a0f1c}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--brass)}
+button:disabled{opacity:.35;cursor:not-allowed}
+#vrbtn{background:var(--red);color:#fff;font-size:28px;padding:14px 40px;margin-bottom:18px}
+.armory{margin-top:16px;background:transparent;color:var(--brass);box-shadow:inset 0 0 0 2px rgba(216,169,72,.6)}
+.armory small{display:block;font-size:16px;font-weight:600;color:var(--mut)}
+.keys{margin-top:24px;color:var(--mut);font-size:18px;line-height:1.75}
+kbd{display:inline-block;min-width:26px;padding:0 6px;border-radius:4px;background:rgba(216,169,72,.16);color:var(--ink);font:500 14px/24px "IBM Plex Mono",monospace}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9}
+#loading .bar{width:260px;height:4px;background:#1c2436;border-radius:2px;overflow:hidden;margin-top:18px}
+#loadbar{height:100%;width:0;background:var(--brass);transition:width .2s}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.top{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;background:var(--panel);padding:6px 18px;border-radius:6px;border:1px solid rgba(216,169,72,.35)}
+#timer{font:500 20px "IBM Plex Mono",monospace;color:var(--mut)}
+#alarm{font:700 18px "Syncopate",sans-serif;letter-spacing:.08em}
+#alarm.blink{animation:bl .5s steps(2) infinite}@keyframes bl{50%{opacity:.35}}
+#obj{position:absolute;top:62px;left:50%;transform:translateX(-50%);max-width:min(860px,92vw);text-align:center;font-size:21px;font-weight:600;color:var(--brass);background:var(--panel);padding:3px 14px;border-radius:6px}
+#role{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:24px;font-weight:700;color:var(--ink)}
+#crew{position:absolute;left:24px;top:16px;display:flex;gap:10px;font-size:18px;color:var(--brass)}#crew .down{color:var(--red);text-decoration:line-through}
+#feed{position:absolute;right:20px;top:16px;font-size:18px;text-align:right;max-width:40vw}
+#feed div{background:var(--panel);padding:2px 10px;border-radius:5px;margin-bottom:4px}#feed .sys{color:#ffd36a}
+.cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+.cross:before,.cross:after{content:"";position:absolute;background:#f4e6c4;box-shadow:0 0 2px #000}
+.cross:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 35%,0 35%,0 65%,100% 65%,100% 100%,0 100%)}
+.cross:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%)}
+#hitm{position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%) rotate(45deg);opacity:0;border:2px solid #fff;border-radius:2px;clip-path:polygon(0 0,30% 0,30% 30%,70% 30%,70% 0,100% 0,100% 30%,70% 30%,70% 70%,100% 70%,100% 100%,70% 100%,70% 70%,30% 70%,30% 100%,0 100%,0 70%,30% 70%,30% 30%,0 30%)}
+#hitm.head{border-color:var(--red)}
+#prog{position:absolute;left:50%;top:62%;transform:translateX(-50%);width:280px;height:8px;background:rgba(0,0,0,.6);border-radius:4px;overflow:hidden}
+#progbar{height:100%;background:var(--brass)}
+#det{position:absolute;left:50%;top:calc(50% - 46px);transform:translateX(-50%);width:44px;height:16px}
+#det:before{content:"";position:absolute;inset:0;border-radius:50%/50%;border:2px solid rgba(154,167,184,.55)}
+#det:after{content:"";position:absolute;left:50%;top:50%;width:calc(6px + 10px * var(--v,0));height:calc(6px + 10px * var(--v,0));transform:translate(-50%,-50%);border-radius:50%;background:#ffd36a;opacity:calc(.2 + var(--v,0))}
+#det.hot:after{background:var(--red)}
+#crouch{position:absolute;left:24px;bottom:150px;font:700 14px "Syncopate",sans-serif;letter-spacing:.1em;color:var(--mut)}
+.bl{position:absolute;left:24px;bottom:20px}.br{position:absolute;right:24px;bottom:20px;text-align:right}
+.big{font-size:54px;font-weight:800;line-height:1}
+.small{font-size:18px;color:var(--mut)}
+#money{color:var(--brass);font-size:24px;font-weight:700}
+#nades{margin-top:6px;font:500 14px "IBM Plex Mono",monospace;color:var(--ink)}#nades span{margin-left:8px}#nades span.off{opacity:.3}#nades span.sel{color:var(--brass)}
+#dead{position:absolute;inset:0;background:rgba(80,0,10,.3)}
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 8px #000;width:92vw}
+#msg b{display:block;font:700 clamp(30px,5vw,64px)/1.05 "Syncopate",sans-serif;letter-spacing:.05em}
+#msg span{font-size:24px}
+#buy .card{background:rgba(10,15,28,.96);border-radius:12px;padding:24px;box-shadow:inset 0 0 0 1px rgba(216,169,72,.5);max-width:820px}
+#buylist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0;max-height:62vh;overflow:auto}
+#buylist button{min-height:40px;padding:6px 14px;font-size:19px;display:flex;align-items:center;gap:12px;text-align:left;justify-content:space-between;background:rgba(154,167,184,.12);color:var(--ink)}
+#buylist button.own{background:var(--brass);color:#0a0f1c}
+#buylist small{display:block;opacity:.7;font-size:.72em;letter-spacing:.04em}
+#buylist span{flex:1}
+#end .lines{font-size:24px;line-height:1.7;margin:10px 0}
+#end .tokens{color:var(--brass);font-size:22px;margin-top:6px}
+/* capture overlays (trailer) */
+#cap{position:fixed;left:0;right:0;bottom:9%;text-align:center;font-size:54px;font-weight:600;letter-spacing:.01em;opacity:0;text-shadow:0 3px 18px rgba(0,0,0,.9);z-index:6}
+#logo{position:fixed;inset:0;display:grid;place-items:center;align-content:center;opacity:0;z-index:6;text-align:center;pointer-events:none}
+#logo svg{width:150px;height:150px;margin:0 auto 26px}
+#logo b{font:700 150px/.9 "Syncopate",sans-serif;letter-spacing:.06em;color:var(--brass);text-shadow:0 6px 40px rgba(0,0,0,.8)}
+#logo i{font-style:normal;font-size:42px;color:#e8ecf4;margin-top:20px;text-shadow:0 2px 12px #000}
+#logo.end{background:radial-gradient(ellipse at center,rgba(10,15,28,.55),rgba(10,15,28,.92))}
+body.capture #hud,body.capture .overlay,body.capture #msg{display:none!important}
+@media (max-width:600px){.big{font-size:38px}#feed{display:none}#obj{font-size:17px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="dial" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="44" fill="none" stroke="#d8a948" stroke-width="5"/>
+  <g stroke="#d8a948" stroke-width="3">
+    <line x1="50" y1="9" x2="50" y2="18"/><line x1="91" y1="50" x2="82" y2="50"/><line x1="50" y1="91" x2="50" y2="82"/><line x1="9" y1="50" x2="18" y2="50"/>
+    <line x1="79" y1="21" x2="74" y2="26"/><line x1="79" y1="79" x2="74" y2="74"/><line x1="21" y1="79" x2="26" y2="74"/><line x1="21" y1="21" x2="26" y2="26"/></g>
+  <circle cx="50" cy="50" r="24" fill="#d8a948"/>
+  <circle cx="50" cy="44" r="7" fill="#0a0f1c"/><path d="M46 46 L54 46 L56.5 62 L43.5 62 Z" fill="#0a0f1c"/>
+</symbol></defs></svg>
+
+<div id="loading"><div style="text-align:center"><svg class="mark"><use href="#dial"/></svg><div class="disp" style="font-size:34px;color:#d8a948">NIGHTSAFE</div><div class="bar"><div id="loadbar"></div></div></div></div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="card">
+    <svg class="mark"><use href="#dial"/></svg>
+    <h1>NIGHTSAFE</h1>
+    <p class="tag">A crew of four, one rainy night, Varden Deposit. Get past guards, cameras, lasers and a time-locked strongroom — quietly if you can.</p>
+    <button id="vrbtn" hidden>Enter VR</button>
+    <div id="vrnote" class="small" style="margin-bottom:18px">Play on Meta Quest for the full experience — or try it here.</div>
+    <div class="row"><button data-level="easy" class="ghost">Easy</button><button data-level="normal">Normal</button><button data-level="hard" class="ghost">Hard</button></div>
+    <button class="armory" data-act="armory">Armory · supply crates<small><span class="tokens">500</span> tokens — earned by playing, odds shown before opening</small></button>
+    <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · <kbd>Shift</kbd> walk · <kbd>C</kbd> crouch · <kbd>E</kbd> hold to use · click fire · <kbd>R</kbd> reload · <kbd>1</kbd><kbd>2</kbd> weapons<br><kbd>F</kbd> pick gadget · <kbd>Q</kbd> use gadget · <kbd>B</kbd> kit menu at the van</div>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div class="top"><span id="alarm">QUIET</span><span id="timer">0:00</span></div>
+  <div id="obj"></div>
+  <div id="crew"></div>
+  <div id="feed"></div>
+  <div class="cross"></div><div id="hitm"></div><div id="det" hidden></div>
+  <div id="role"></div>
+  <div id="prog" hidden><div id="progbar"></div></div>
+  <div id="crouch" hidden>CROUCHED</div>
+  <div class="bl"><div class="big" id="hp">100</div><div class="small">health · armor <span id="armor">0</span></div><div id="money"></div></div>
+  <div class="br"><div class="big" id="ammo">10 / 40</div><div class="small" id="wname"></div><div id="nades"></div></div>
+  <div id="dead" hidden></div>
+</div>
+<div id="msg" hidden><b></b><span></span></div>
+
+<div id="buy" class="overlay" hidden>
+  <div class="card"><div class="disp" style="font-size:34px;color:#d8a948">KIT</div><div id="buymoney" style="font-size:24px"></div>
+    <div id="buylist"></div><div class="row"><button class="ghost" data-act="closebuy">Close (B)</button><button data-act="go">Start the job (Enter)</button></div></div>
+</div>
+
+<div id="end" class="overlay" hidden>
+  <div class="card"><svg class="mark"><use href="#dial"/></svg><h2 class="disp" style="font-size:64px;margin:0">Getaway</h2><div class="lines"></div><div class="tokens"></div>
+    <div class="row" style="margin-top:24px"><button data-act="again">Again</button><button class="ghost" data-act="armory">Armory</button><button class="ghost" data-act="menu">Menu</button></div></div>
+</div>
+
+<div id="cap"></div>
+<div id="logo" hidden><svg><use href="#dial"/></svg><b>NIGHTSAFE</b><i>A VR heist · Meta Quest</i></div>
+
+<script type="module" src="js/game.js"></script>
+<script>if('serviceWorker' in navigator && !location.search.includes('capture')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
