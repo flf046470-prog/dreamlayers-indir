@@ -1,0 +1,15 @@
+{
+  "name": "SUNSTONE",
+  "short_name": "SUNSTONE",
+  "description": "5v5 tactical uplink-capture shooter for VR in a Mediterranean fishing village, with lever-action, double-barrel and .50 rifles plus frag, flash and smoke grenades.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#17110d",
+  "theme_color": "#17110d",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
