@@ -1,0 +1,15 @@
+{
+  "name": "SANDGLASS",
+  "short_name": "SANDGLASS",
+  "description": "5v5 tactical courier shooter for VR in a desert caravan town: steal the intel case and run it out, with burst rifles, auto shotguns, a .50 pistol and frag, flash and smoke grenades.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#1a130c",
+  "theme_color": "#1a130c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
