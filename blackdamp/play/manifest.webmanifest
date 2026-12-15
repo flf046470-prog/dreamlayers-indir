@@ -1,0 +1,15 @@
+{
+  "name": "BLACKDAMP",
+  "short_name": "BLACKDAMP",
+  "description": "VR survival horror in an abandoned 1960s coal mine: restore the power, signal the cage and stay alive while something that has been down there since 1891 hunts you by sound and by light.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0a0806",
+  "theme_color": "#0a0806",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
