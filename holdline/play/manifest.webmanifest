@@ -1,0 +1,15 @@
+{
+  "name": "HOLDLINE",
+  "short_name": "HOLDLINE",
+  "description": "3v3 tactical round-based shooter for VR. Plant the charge or hold the line.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d1418",
+  "theme_color": "#0d1418",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
