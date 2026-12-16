@@ -1,0 +1,24 @@
+{
+  "name": "HULLGRAVE",
+  "short_name": "HULLGRAVE",
+  "description": "5v5 tide-elimination shooter for VR on a shipbreaking beach: the tide rises every round, with a nail gun, harpoon gun, arc cutter, fire axe and frag, flash and smoke grenades.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d1418",
+  "theme_color": "#0d1418",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
