@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>COLDSTAR — VR survival horror</title>
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ink:#e6eef5;--mut:#7d8ea0;--amber:#9fe3ff;--blood:#ff6a3d;--bg:#0b1220}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:17px/1.45 "IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif}
+canvas{display:block;width:100vw;height:100vh}
+[hidden]{display:none!important}
+.stencil{font-family:"Syncopate","Arial Black",sans-serif;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(11,18,32,.25),rgba(11,18,32,.93) 75%);z-index:5;padding:20px}
+.card{max-width:700px;width:100%;text-align:center}
+h1{font-size:clamp(70px,13vw,150px);line-height:.85;margin:0;letter-spacing:.02em;color:var(--ink);text-shadow:0 4px 30px rgba(0,0,0,.9)}
+.tag{color:var(--mut);font-size:22px;margin:14px 0 26px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;min-height:48px;padding:10px 26px;font-size:24px;font-weight:700;background:var(--amber);color:#0b1220}
+button small{display:block;font-size:15px;font-weight:600;opacity:.75}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--amber)}
+#vrbtn{background:var(--blood);color:#fff;font-size:28px;padding:14px 40px;margin-bottom:16px}
+.keys{margin-top:26px;color:var(--mut);font-size:18px;line-height:1.75}
+kbd{display:inline-block;min-width:26px;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.12);color:var(--ink);font:400 18px/24px "IBM Plex Mono",monospace;font-size:15px}
+.warn{margin-top:18px;font-size:15px;color:#6f8196}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9}
+#loading .bar{width:260px;height:4px;background:#1a2638;border-radius:2px;overflow:hidden;margin-top:16px}
+#loadbar{height:100%;width:0;background:var(--amber);transition:width .2s}
+/* HUD (desktop) */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 1px 4px rgba(0,0,0,.95)}
+#obj{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:24px;font-weight:600;letter-spacing:.03em;color:var(--ink);background:rgba(11,18,32,.65);padding:4px 18px;border-radius:6px;transition:opacity .6s;white-space:nowrap}
+#prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);font-size:24px;font-weight:700;color:var(--amber)}
+.bl{position:absolute;left:24px;bottom:20px;min-width:260px}
+.bat{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--mut)}
+.batbox{width:150px;height:14px;border:2px solid #4a5d74;border-radius:3px;position:relative}
+.batbox:after{content:"";position:absolute;right:-6px;top:3px;width:4px;height:4px;background:#4a5d74}
+#batbar{height:100%;width:100%;background:#dff4ff}
+#wounds{margin:8px 0 4px}#wounds i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;background:#26303e}#wounds i.on{background:var(--blood);box-shadow:0 0 8px rgba(200,50,42,.7)}
+#inv{font-size:18px;color:var(--mut)}
+#det{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:300px;text-align:center;font:500 17px "IBM Plex Mono",monospace;color:var(--mut);letter-spacing:.08em}
+#det .box{height:8px;background:#1a2638;border-radius:4px;overflow:hidden;margin-top:4px}#detbar{height:100%;width:0;background:var(--amber)}
+#det.alarm{color:var(--blood)}#det.alarm #detbar{background:var(--blood)}
+#inv b.ca{color:#f0a020}#inv b.cr{color:var(--blood)}
+#hidden{position:absolute;right:24px;bottom:22px;font-size:26px;font-weight:700;color:var(--amber)}
+#vig{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:2}
+#frost{position:fixed;inset:0;opacity:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 45%,rgba(190,230,255,.35) 80%,rgba(230,248,255,.75));mix-blend-mode:screen}
+.cross{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(230,240,250,.55)}
+#msg{position:fixed;left:50%;top:20%;transform:translateX(-50%);text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 10px #000;width:min(92vw,1000px)}
+#msg b{display:block;font:700 clamp(32px,5vw,62px)/1.05 "Syncopate",sans-serif;letter-spacing:.08em;color:var(--amber)}
+#msg.alarm b{color:var(--blood)}
+#msg span{font-size:24px;color:var(--ink)}
+#reader{z-index:6}
+#reader img{max-height:82vh;max-width:92vw;box-shadow:0 10px 60px #000;border-radius:2px}
+#reader button{margin-top:14px}
+#over h2,#end h2{font-size:clamp(70px,11vw,130px);margin:0;line-height:.9}
+#over h2{color:var(--blood)}
+.time{font-size:34px;color:var(--amber);font-weight:700;margin-top:10px}
+.stats{font-size:22px;color:var(--mut);margin:6px 0 24px}
+/* capture overlays (trailer) */
+#cap{position:fixed;left:0;right:0;bottom:9%;text-align:center;font:600 50px/1.2 "IBM Plex Sans Condensed",sans-serif;letter-spacing:.05em;color:#e6eef5;opacity:0;text-shadow:0 3px 18px rgba(0,0,0,.95);z-index:6}
+#logo{position:fixed;inset:0;display:grid;place-items:center;align-content:center;opacity:0;z-index:6;text-align:center;pointer-events:none}
+#logo b{font:700 150px/.9 "Syncopate",sans-serif;letter-spacing:.1em;color:#e6eef5;-webkit-text-stroke:0;text-shadow:0 6px 50px rgba(0,0,0,.9)}
+#logo i{font-style:normal;font:500 40px "IBM Plex Mono",monospace;letter-spacing:.22em;color:#9fe3ff;text-shadow:0 2px 12px #000;margin-top:14px}
+#logo.end{background:radial-gradient(ellipse at center,rgba(11,18,32,.5),rgba(11,18,32,.95))}
+body.capture #hud,body.capture .overlay,body.capture #msg{display:none!important}
+@media (max-width:600px){#obj{font-size:18px;white-space:normal;width:90vw;text-align:center}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vig"></div>
+<div id="frost"></div>
+
+<div id="loading"><div style="text-align:center"><div class="stencil" style="font-size:56px;color:var(--ink)">coldstar</div><div class="bar"><div id="loadbar"></div></div></div></div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="card">
+    <h1 class="stencil" style="font-size:clamp(46px,9vw,112px);color:var(--ink)">coldstar</h1>
+    <p class="tag">Halvard Ridge Observatory, cut off by a blizzard. The last gondola is dead at the top station.<br>Restart the generator, find the fuses, bring the car up — and keep out of the light.</p>
+    <button id="vrbtn" hidden>Enter VR</button>
+    <div id="vrnote" style="margin-bottom:18px;color:var(--mut)">Made for Meta Quest — headphones on, lights off. You can also try it here.</div>
+    <div class="row"><button data-level="easy" class="ghost">Easy<small>3 wounds · slower cold</small></button><button data-level="normal">Normal<small>2 wounds</small></button><button data-level="hard" class="ghost">Hard<small>one life</small></button></div>
+    <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move · mouse look · <kbd>Shift</kbd> run · <kbd>C</kbd> crouch · <kbd>F</kbd> lamp · <kbd>E</kbd> use · <kbd>Q</kbd> light a flare · <kbd>G</kbd> hand warmer · <kbd>R</kbd> battery · <kbd>H</kbd> first aid · <kbd>Tab</kbd> objective</div>
+    <div class="warn">The Hollow sees by light and hears through the wind. The cold kills too — find heat. Contains darkness, sudden scares and a creature attack.</div>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div id="obj"></div>
+  <div class="cross"></div>
+  <div id="prompt" hidden></div>
+  <div class="bl">
+    <div class="bat"><div class="batbox"><div id="batbar"></div></div><span id="batpct">100%</span></div>
+    <div id="wounds"></div>
+    <div id="inv"></div>
+  </div>
+  <div id="det"><span id="detlab">BODY HEAT</span><div class="box"><div id="detbar"></div></div></div>
+  <div id="hidden" hidden>HIDDEN</div>
+</div>
+<div id="msg" hidden><b></b><span></span></div>
+
+<div id="reader" class="overlay" hidden><div class="card" style="max-width:none"><img alt="A note"><br><button class="ghost" data-act="close">Put it away (E)</button></div></div>
+<div id="pause" class="overlay" hidden><div class="card"><h1 class="stencil" style="font-size:90px">PAUSED</h1><p class="tag">The storm does not wait.</p><div class="row"><button data-act="resume">Resume</button><button class="ghost" data-act="menu">Menu</button></div></div></div>
+<div id="over" class="overlay" hidden><div class="card"><h2 class="stencil">lights out</h2><div class="stats"></div><div class="row"><button data-act="again">Try again</button><button class="ghost" data-act="menu">Menu</button></div></div></div>
+<div id="end" class="overlay" hidden><div class="card"><h2 class="stencil" style="color:var(--amber)">down</h2><div class="time"></div><div class="stats"></div><div class="row"><button data-act="again">Play again</button><button class="ghost" data-act="menu">Menu</button></div></div></div>
+
+<div id="cap"></div>
+<div id="logo" hidden><b>COLDSTAR</b><i>VR SURVIVAL HORROR · META QUEST</i></div>
+
+<script type="module" src="js/game.js"></script>
+<script>if('serviceWorker' in navigator && !location.search.includes('capture')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "name": "COLDSTAR",
+  "short_name": "COLDSTAR",
+  "description": "VR survival horror on a storm-bound mountain observatory: restart the generator, find the fuses and bring the last gondola up \u2014 while the cold bites and something that hunts by light walks the snow.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
