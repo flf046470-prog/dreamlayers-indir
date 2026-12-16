@@ -1382,5 +1382,5 @@ resize();
     if (Q.get('pre')) window.__sim(1 / 30, Math.round(+Q.get('pre') * 30));
     window.__THREE = THREE; window.__renderer = renderer; window.__camera = camera;
     window.__ready = true; window.__scene = scene;
-  } else renderer.setAnimationLoop(frame);
+  } else { renderer.setAnimationLoop(frame); if ('getDigitalGoodsService' in window && navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) enterVR(); }).catch(() => { }); }   // installed Quest app (immersive): enter VR on launch
 })();

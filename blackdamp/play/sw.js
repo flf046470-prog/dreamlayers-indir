@@ -1,5 +1,5 @@
 // Offline cache: the game works without a connection after the first launch.
-const V = 'blackdamp-v1';
+const V = 'blackdamp-v2';
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll([
   './', './index.html', './manifest.webmanifest', './fonts/fonts.css',
   './js/game.js', './js/level.js', './js/layout.js', './js/creature.js', './js/audio.js', './js/three.module.js', './js/GLTFLoader.js', './js/BufferGeometryUtils.js', './js/SkeletonUtils.js',

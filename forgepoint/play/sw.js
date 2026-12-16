@@ -1,5 +1,5 @@
 // Offline cache: the game works without a connection after the first launch.
-const V = 'forgepoint-v3';
+const V = 'forgepoint-v4';
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll([
   './', './index.html', './manifest.webmanifest', './fonts/fonts.css',
   './js/game.js', './js/skins.js', './js/armory.js', './js/skins_catalog.js', './js/map.js', './js/audio.js', './js/models.js', './js/three.module.js', './js/GLTFLoader.js', './js/BufferGeometryUtils.js', './js/RGBELoader.js', './js/RoomEnvironment.js', './js/SkeletonUtils.js',

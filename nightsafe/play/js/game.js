@@ -1983,5 +1983,5 @@ resize();
     if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); window.__setCam(c.slice(0, 3), c.slice(3, 6)); }
     if (Q.get('pre')) { window.__sim(1 / 30, Math.round(+Q.get('pre') * 30)); }
     window.__ready = true; window.__scene = scene;
-  } else renderer.setAnimationLoop(frame);
+  } else { renderer.setAnimationLoop(frame); if ('getDigitalGoodsService' in window && navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) enterVR(); }).catch(() => { }); }   // installed Quest app (immersive): enter VR on launch
 })();
