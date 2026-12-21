@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>ALLFRONT</title>
+<meta name="theme-color" content="#090c11">
+<meta name="description" content="ALLFRONT — 13 maps, 45 weapons, attachments, night vision. Defuse, TDM, Gun Game, Holdout co-op and daily missions in VR.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#090c11;--bg2:#0f141b;--ink:#eef2f5;--mut:#8b97a6;--acc:#ff6b1a;--acc2:#39d0ff;--gold:#ffc23d;--ok:#7fe08a;--bad:#ff5a4a;--t0:#ff9f2e;--t1:#4fc3ff;
+  --disp:"Teko","Arial Narrow",system-ui,sans-serif;--body:"Titillium Web",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace;--ch:14px}
+html.sysfont{--disp:system-ui,"Noto Sans",sans-serif;--body:system-ui,"Noto Sans",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.4 var(--body)}
+canvas{display:block;width:100vw;height:100vh}
+[hidden]{display:none!important}
+.cham{clip-path:polygon(var(--ch) 0,100% 0,100% calc(100% - var(--ch)),calc(100% - var(--ch)) 100%,0 100%,0 var(--ch))}
+button{font:600 20px/1.1 var(--body);cursor:pointer;border:0;color:var(--ink);background:rgba(255,255,255,.07);padding:12px 20px;min-height:48px;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:background .12s,transform .08s}
+button:hover{background:rgba(255,255,255,.13)}button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--acc2);outline-offset:-3px}
+button:disabled{opacity:.3;cursor:not-allowed}
+button.on{background:var(--acc);color:#120700}
+kbd{display:inline-block;min-width:24px;padding:0 5px;margin-right:6px;background:rgba(255,255,255,.12);color:var(--ink);font:500 13px/22px var(--mono);text-align:center}
+.lbl{font:700 14px/1 var(--body);letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.lbl:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,107,26,.5),transparent)}
+.mark{width:56px;height:56px;flex:none}
+/* stripes + grain backdrop used by every overlay */
+.overlay{position:fixed;inset:0;z-index:5;overflow:auto;background:
+  repeating-linear-gradient(135deg,rgba(255,107,26,.035) 0 2px,transparent 2px 22px),
+  radial-gradient(ellipse at 70% 0%,rgba(57,208,255,.10),transparent 55%),
+  radial-gradient(ellipse at 0% 100%,rgba(255,107,26,.13),transparent 50%),rgba(9,12,17,.88)}
+/* loading */
+#loading{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg)}
+#loading .in{text-align:center;min-width:320px}
+#loading b{display:block;font:700 92px/0.9 var(--disp);letter-spacing:.04em}
+#loading small{display:block;color:var(--mut);font-size:18px;letter-spacing:.2em;text-transform:uppercase;margin-top:6px}
+#loading .bar{height:4px;background:rgba(255,255,255,.08);margin-top:22px;position:relative;overflow:hidden}
+#loadbar{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .25s}
+#loading .bar:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sweep 1.4s infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* lobby */
+#menu .wrap{max-width:1180px;margin:0 auto;padding:28px 28px 40px;display:grid;grid-template-columns:1fr 330px;gap:28px}
+#menu header{grid-column:1/-1;display:flex;align-items:center;gap:18px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:16px}
+#menu h1{margin:0;font:700 84px/0.8 var(--disp);letter-spacing:.05em;padding-top:10px}
+#menu h1 em{font-style:normal;color:var(--acc)}
+#menu .sub{color:var(--mut);font-size:17px;max-width:520px}
+#menu header .sp{flex:1}
+#langsel{font:600 16px var(--body);background:var(--bg2);color:var(--ink);border:1px solid rgba(255,255,255,.14);padding:8px 10px;min-height:44px}
+#maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#maps button{position:relative;padding:0;height:112px;text-align:left;background:#121821;overflow:hidden;display:block}
+#maps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transition:opacity .15s,transform .3s}
+#maps button:hover img{opacity:.8;transform:scale(1.04)}
+#maps button.on{outline:3px solid var(--acc);outline-offset:-3px;background:#121821;color:var(--ink)}
+#maps button.on img{opacity:.95}
+#maps button .lk,#modes button .lk{position:absolute;top:6px;right:6px;font:700 11px/1 var(--disp,sans-serif);font-style:normal;letter-spacing:.12em;padding:4px 7px;background:#ff6b1a;color:#0b0d10}#modes button{position:relative}
+#maps b{position:absolute;left:10px;bottom:22px;font:700 30px/1 var(--disp);letter-spacing:.04em;text-shadow:0 2px 8px #000}
+#maps small{position:absolute;left:10px;bottom:6px;font-size:12px;color:#d7dde4;text-shadow:0 1px 4px #000;letter-spacing:.04em}
+#maps i{position:absolute;right:8px;top:8px;font:700 11px/1 var(--mono);font-style:normal;background:var(--acc);color:#120700;padding:3px 5px}
+#maps i.ar{background:var(--acc2);color:#001018}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#modes button{text-align:left;padding:14px 16px}
+#modes b{display:block;font:700 34px/1 var(--disp);letter-spacing:.03em}
+#modes small{display:block;font-size:14px;opacity:.75;margin-top:4px}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#levels button{font:700 28px/1 var(--disp);letter-spacing:.05em}
+aside .card{background:rgba(15,20,27,.9);padding:18px;margin-bottom:14px;border-left:3px solid var(--acc)}
+aside .card.gold{border-color:var(--gold)}
+aside .k{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+aside .v{font:700 40px/1 var(--disp);letter-spacing:.03em}
+#missions .streak{font:700 13px var(--body);color:#ffb347}#missions .streak small{color:var(--gold);float:inline-end}#missions{margin-top:8px;display:grid;gap:7px}#missions .m{font:600 12px/1.25 var(--body);color:var(--ink)}#missions .m small{color:var(--gold);float:inline-end;margin-inline-start:8px}#missions .m i{display:block;height:3px;margin-top:3px;background:rgba(255,255,255,.1)}#missions .m i b{display:block;height:100%;background:var(--acc)}#missions .m.done{opacity:.55}#missions .m.done i b{background:#7fe08a}#missions h4{margin:6px 0 0;font:700 10px var(--body);letter-spacing:.2em;color:var(--mut);text-transform:uppercase}aside .card.mis{border-color:#7fe08a}
+#ptokens{color:var(--gold);font-family:var(--mono);font-size:30px}
+.xp{height:6px;background:rgba(255,255,255,.08);margin-top:8px}#pxp{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));width:0}
+#vrbtn,.play{width:100%;font:700 52px/1 var(--disp);letter-spacing:.06em;padding:16px 10px 10px;background:var(--acc);color:#120700}
+#vrbtn{background:var(--acc2);color:#001018;margin-bottom:10px;font-size:40px}
+.play:hover{background:#ff8440}
+aside .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+aside .gold-b{color:var(--gold);box-shadow:inset 0 0 0 2px rgba(255,194,61,.6)}
+#vrnote{color:var(--mut);font-size:14px;margin:10px 0 0}
+.keys{color:var(--mut);font-size:14px;line-height:2;margin-top:12px}
+@media (max-width:860px){#menu .wrap{grid-template-columns:1fr}#menu h1{font-size:60px}#modes,#levels{grid-template-columns:1fr}}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+#domhud{position:absolute;top:92px;left:50%;transform:translateX(-50%);display:flex;gap:10px}#domhud b{position:relative;width:38px;height:38px;display:grid;place-items:center;font:800 18px var(--disp);color:#0b0e13;background:var(--c);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);overflow:hidden}#domhud b i{position:absolute;left:0;bottom:0;height:5px;opacity:.95}#domhud b.hot{animation:dh .4s infinite alternate}@keyframes dh{to{filter:brightness(1.6)}}
+.top{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:0;font:700 38px/1 var(--disp)}
+.top span{padding:8px 18px 2px;background:rgba(9,12,17,.72)}
+.top .t0{color:var(--t0);border-bottom:3px solid var(--t0);clip-path:polygon(12px 0,100% 0,100% 100%,0 100%,0 12px)}
+.top .t1{color:var(--t1);border-bottom:3px solid var(--t1);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+#timer{min-width:110px;text-align:center;font-family:var(--mono);font-size:28px;padding-top:12px!important;color:var(--ink)}
+#timer.planted{color:var(--bad);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+#alive{position:absolute;top:64px;left:50%;transform:translateX(-50%);display:flex;gap:4px;align-items:center}
+#alive i{width:9px;height:16px;background:var(--c);clip-path:polygon(0 3px,3px 0,100% 0,100% 100%,0 100%)}#alive i.x{opacity:.2}#alive em{width:18px}
+#role{position:absolute;left:24px;top:18px;font:600 18px var(--body);color:var(--gold);letter-spacing:.04em}
+#feed{position:absolute;right:18px;top:16px;font-size:17px;text-align:right}
+#feed div{background:rgba(9,12,17,.68);padding:3px 12px;margin-bottom:4px;clip-path:polygon(8px 0,100% 0,100% 100%,0 100%,0 8px)}
+#feed div.mine{box-shadow:inset 0 0 0 1px rgba(255,107,26,.8)}
+#feed span{color:var(--mut);font-size:14px;margin:0 6px}
+.cross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%)}
+.cross:before,.cross:after{content:"";position:absolute;background:var(--acc2);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.cross:before{left:12px;top:0;width:2px;height:26px;clip-path:polygon(0 0,100% 0,100% 34%,0 34%,0 66%,100% 66%,100% 100%,0 100%)}
+.cross:after{top:12px;left:0;height:2px;width:26px;clip-path:polygon(0 0,34% 0,34% 100%,0 100%,0 0,66% 0,100% 0,100% 100%,66% 100%)}
+#hitm{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0;border:2px solid #fff;clip-path:polygon(0 0,30% 0,30% 30%,70% 30%,70% 0,100% 0,100% 30%,70% 30%,70% 70%,100% 70%,100% 100%,70% 100%,70% 70%,30% 70%,30% 100%,0 100%,0 70%,30% 70%,30% 30%,0 30%)}
+#hitm.head{border-color:var(--bad)}
+#hurt{position:absolute;inset:0}
+#supp{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(8,6,4,.55) 80%,rgba(0,0,0,.85) 100%);filter:blur(1px)}
+.hurtdir{position:absolute;left:50%;top:50%;width:160px;height:40px;margin:-20px 0 0 -80px;transform:rotate(var(--a)) translateY(-28vh);
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,40,30,.85),transparent 70%);animation:fade .9s forwards}
+@keyframes fade{to{opacity:0}}
+#prog{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:300px;height:8px;background:rgba(0,0,0,.6)}
+#progbar{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));width:0}
+.bl{position:absolute;left:22px;bottom:18px;display:flex;gap:10px;align-items:flex-end}
+.box{background:rgba(9,12,17,.7);padding:8px 14px 6px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.box .n{font:700 54px/0.9 var(--disp)}.box .k{font-size:11px;letter-spacing:.2em;color:var(--mut);text-transform:uppercase}
+#hpbox .bar{height:4px;background:rgba(255,255,255,.1);margin-top:4px;width:120px}#hpbar{height:100%;background:var(--ink);width:100%}
+#hpbox.low .n{color:var(--bad)}#hpbox.low #hpbar{background:var(--bad)}
+.gear{display:flex;gap:6px;margin-top:4px;font:700 11px/1 var(--mono)}.gear i{font-style:normal;background:var(--acc2);color:#001018;padding:3px 5px}.gear i.on{background:#ff3b3b;color:#fff;animation:blink 1s steps(2) infinite}
+#money{color:var(--ok);font:500 24px/1 var(--mono);margin-top:6px}
+.br{position:absolute;right:22px;bottom:18px;text-align:right}
+#ammo{font:700 64px/0.9 var(--disp)}#ammo small{font-size:30px;color:var(--mut)}
+#wname{font:600 15px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+#heat{width:160px;height:5px;background:rgba(255,255,255,.1);margin:4px 0 0 auto}#heat i{display:block;height:100%;background:var(--acc2)}#heat.lock i{background:var(--bad)}
+#nades{margin-top:8px;display:flex;gap:6px;justify-content:flex-end;font:600 13px var(--body)}
+#nades span{background:rgba(9,12,17,.7);padding:3px 8px 2px}#nades span.off{opacity:.25}#nades span.sel{box-shadow:inset 0 -2px 0 var(--acc)}
+#comfort{display:flex;flex-wrap:wrap;gap:14px}#comfort .cfg{display:flex;gap:4px;align-items:center}#comfort small{color:var(--mut);margin-right:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}#comfort button{padding:6px 10px;font-size:13px}
+#slots{display:flex;gap:4px;justify-content:flex-end;margin-bottom:6px;font:600 12px var(--body)}#slots span{background:rgba(9,12,17,.6);padding:2px 7px;opacity:.45}#slots span.on{opacity:1;box-shadow:inset 0 -2px 0 var(--acc)}#nvgic.on{background:#3cff6a;color:#04100a}
+#nades kbd{min-width:18px;font-size:11px;line-height:16px;margin-right:4px}
+#dead{position:absolute;inset:0;display:grid;place-items:center;font:700 56px var(--disp);letter-spacing:.06em;background:radial-gradient(ellipse,rgba(60,0,0,.15),rgba(70,0,0,.5))}
+#buyhint{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);font:600 15px var(--body);color:var(--mut);letter-spacing:.1em}
+#msg{position:fixed;left:50%;top:20%;transform:translateX(-50%);text-align:center;z-index:4;pointer-events:none;text-shadow:0 2px 10px #000}
+#msg b{display:block;font:700 clamp(54px,8vw,112px)/0.9 var(--disp);letter-spacing:.04em}
+#msg span{font:600 22px var(--body);letter-spacing:.06em}
+/* buy */
+#buy .panel{max-width:1000px;margin:5vh auto;background:rgba(12,16,22,.96);padding:24px 26px;border-top:3px solid var(--acc)}
+#buy .hd{display:flex;align-items:baseline;gap:20px}
+#buy h2{margin:0;font:700 64px/0.9 var(--disp);letter-spacing:.05em}
+#buymoney{font:500 32px var(--mono);color:var(--ok)}
+#buy .hd .sp{flex:1}
+#buytabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+#buytabs button{font-size:16px;padding:8px 12px;min-height:40px}
+#buylist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#buylist button{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px}
+#buylist span{flex:1;font:600 28px/1 var(--disp);letter-spacing:.03em}
+#buylist small{display:block;font:600 11px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+#buylist em{display:flex;gap:4px;margin-top:5px}#buylist em i{width:70px;height:3px;background:linear-gradient(90deg,var(--acc) var(--d),rgba(255,255,255,.1) var(--d))}
+#buylist b{font:500 20px var(--mono);color:var(--ok)}
+#buylist button.own{box-shadow:inset 0 0 0 2px var(--ok)}
+/* end */
+#end .panel{max-width:760px;margin:10vh auto;text-align:center;background:rgba(12,16,22,.95);padding:30px;border-top:4px solid var(--mut)}
+#end.won .panel{border-color:var(--ok)}#end.lost .panel{border-color:var(--bad)}
+#end h2{margin:0;font:700 128px/0.85 var(--disp);letter-spacing:.05em}
+#end.won h2{color:var(--ok)}#end.lost h2{color:var(--bad)}
+#end .score{font:500 64px var(--mono)}
+#end .kd{color:var(--mut)}
+#end .tokens{color:var(--gold);font:600 26px var(--disp);margin-top:6px;letter-spacing:.04em}
+#end .rank{margin:14px auto 0;max-width:420px}#end .rank b{font:700 26px var(--disp);letter-spacing:.05em}#end .rank div{height:6px;background:rgba(255,255,255,.1);margin-top:4px}#end .rank i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--gold))}
+#end .row{display:flex;gap:10px;justify-content:center;margin-top:24px}
+/* party */
+#party{z-index:7}
+#party .panel{max-width:560px;margin:12vh auto;background:rgba(12,16,22,.97);padding:24px;border-top:3px solid var(--acc2)}
+#party h2{margin:0;font:700 56px/0.9 var(--disp);letter-spacing:.05em}
+.pcode{font:500 72px/1 var(--mono);text-align:center;margin:16px 0 4px;letter-spacing:.14em}
+.pstatus{text-align:center;color:var(--mut);margin-bottom:14px}
+.pjoin{display:flex;gap:8px}.pjoin input{flex:1;font:500 28px var(--mono);background:var(--bg2);color:var(--ink);border:1px solid rgba(255,255,255,.15);padding:6px 12px;min-width:0;letter-spacing:.2em}
+.ppeers{list-style:none;padding:0;margin:16px 0}.ppeers li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ppeers li span{flex:1;font-weight:600}.ppeers li.on span{color:var(--ok)}.ppeers li.empty{color:var(--mut)}
+.ppeers button{font-size:14px;min-height:36px;padding:6px 10px}
+#party .note{font-size:12px;color:var(--mut);line-height:1.5}
+/* trailer overlays */
+#cap{position:fixed;left:0;right:0;bottom:9%;text-align:center;font:700 64px/1 var(--disp);letter-spacing:.05em;opacity:0;text-shadow:0 3px 18px rgba(0,0,0,.9);z-index:6}
+#logo{position:fixed;inset:0;display:grid;place-items:center;align-content:center;opacity:0;z-index:6;text-align:center;pointer-events:none}
+#logo svg{width:170px;height:170px;margin:0 auto 6px}
+#logo b{font:700 230px/0.8 var(--disp);letter-spacing:.06em;text-shadow:0 6px 40px rgba(0,0,0,.7)}
+#logo i{font:600 40px var(--body);font-style:normal;color:#ffe0c8;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 12px #000}
+#logo.end{background:radial-gradient(ellipse at center,rgba(9,12,17,.55),rgba(9,12,17,.92))}
+body.capture #hud,body.capture .overlay,body.capture #msg{display:none!important}
+@media (max-width:600px){.top{font-size:28px}.box .n{font-size:40px}#feed{display:none}#buylist{grid-template-columns:1fr}}
+#recap{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);min-width:340px;background:rgba(9,12,17,.82);border-top:3px solid #ff6a55;padding:12px 16px;z-index:4;pointer-events:none;font:600 14px var(--body);color:#e8edf2;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+#recap .rh{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin-bottom:8px}#recap .rh small{grid-column:1/3;color:#ff8a78;letter-spacing:.14em;text-transform:uppercase;font:700 11px var(--mono)}#recap .rh b{font:800 26px var(--disp,var(--body))}#recap .rh em{font:800 22px var(--mono);font-style:normal;color:#ff6a55;align-self:center;grid-row:2/4;grid-column:2}#recap .rh span{opacity:.8}#recap .rh i{font-style:normal;color:#ffd166}
+#recap table{width:100%;border-collapse:collapse;font:600 13px var(--mono)}#recap th{text-align:end;opacity:.6;font-size:11px;text-transform:uppercase;padding:2px 6px}#recap td{padding:3px 6px;text-align:end;border-top:1px solid rgba(255,255,255,.07)}#recap td:first-child{text-align:start;font-family:var(--body)}#recap tr.k td{color:#ff8a78}#recap small{opacity:.55}
+#feed .note{color:#cfe8ff;opacity:.85;font-style:italic}
+#missions h4.op{color:var(--gold)}
+@keyframes blink{50%{opacity:.35}}
+#storelock{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#1c2430,#07090c 70%);color:#eef2f5;text-align:center;z-index:50;padding:24px}
+#storelock .mark{width:84px;height:84px}#storelock b{display:block;font:700 72px/0.9 var(--disp);letter-spacing:.04em}#storelock small{opacity:.6;letter-spacing:.2em;text-transform:uppercase}
+#storelock h2{margin:34px 0 8px;color:#ff6b1a;font-size:22px}#storelock p{max-width:520px;margin:0 auto;opacity:.85;line-height:1.5}#storelock .buy{display:inline-block;margin:24px 0 14px;padding:14px 34px;background:#ff6b1a;color:#0b0d10;font-weight:700;text-decoration:none;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}#storelock .s{font-size:13px;opacity:.55}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="afmark" viewBox="0 0 100 100"><path d="M50 6 92 92H72L50 46 28 92H8Z" fill="#ff6b1a"/><path d="M50 58 62 82H38Z" fill="#39d0ff"/><path d="M4 66H96" stroke="#eef2f5" stroke-width="5"/></symbol>
+</defs></svg>
+<canvas id="c"></canvas>
+<div id="loading"><div class="in"><svg class="mark"><use href="#afmark"/></svg><b>ALLFRONT</b><small>13 fronts · one war</small><div class="bar"><div id="loadbar"></div></div></div></div>
+
+<div id="menu" class="overlay" hidden>
+  <div class="wrap">
+    <header>
+      <svg class="mark"><use href="#afmark"/></svg>
+      <div><h1>ALL<em>FRONT</em></h1><div class="sub">Every front. One war. 13 maps · 45 weapons · 8 modes · daily missions.</div></div>
+      <div class="sp"></div>
+      <label class="k" for="langsel" style="color:var(--mut);font-size:12px;letter-spacing:.2em;text-transform:uppercase" data-t="language">Language</label>
+      <select id="langsel"></select>
+    </header>
+    <main>
+      <div class="lbl" data-t="map">Map</div><div id="maps"></div>
+      <div class="lbl" data-t="mode">Mode</div><div id="modes"></div>
+      <div class="lbl" data-t="difficulty">Bots</div><div id="levels"></div>
+      <div class="lbl" data-t="comfort">Comfort</div><div id="comfort"></div>
+    </main>
+    <aside>
+      <div class="lbl" style="margin-top:0">Career</div>
+      <div class="card"><div class="k">Rank</div><div class="v" id="prank">Recruit</div><div class="xp"><div id="pxp"></div></div></div>
+      <div class="card gold"><div class="k" data-t="tokens">Tokens</div><div class="v" id="ptokens">0</div></div>
+      <div class="card mis"><div class="k" data-t="missions">Missions</div><div id="missions"></div></div>
+      <button id="vrbtn" hidden>ENTER VR</button>
+      <button class="play" data-act="play" data-t="play">PLAY</button>
+      <div class="row"><button class="gold-b" data-act="armory" data-t="armory">Armory</button><button data-act="party" data-t="party">Voice party</button></div>
+      <p id="vrnote">Play on Meta Quest for the full experience — or try it here.</p>
+      <div class="keys"><kbd>WASD</kbd>move <kbd>R</kbd>reload <kbd>B</kbd>buy <kbd>E</kbd>plant / defuse <kbd>Q</kbd>grenade <kbd>G</kbd><kbd>F</kbd><kbd>C</kbd><kbd>Z</kbd><kbd>X</kbd>frag·flash·smoke·molly·decoy <kbd>V</kbd>talk</div>
+    </aside>
+  </div>
+</div>
+
+<div id="hud" hidden>
+  <div class="top"><span class="t0" id="sc0">0</span><span id="timer">1:55</span><span class="t1" id="sc1">0</span></div>
+  <div id="alive"></div>
+  <div id="domhud" hidden></div>
+  <div id="role"></div>
+  <div id="feed"></div>
+  <div id="hurt"></div><div id="supp"></div>
+  <div class="cross"></div><div id="hitm"></div>
+  <div id="prog" hidden><div id="progbar"></div></div>
+  <div class="bl">
+    <div class="box" id="hpbox"><div class="k">HP</div><div class="n" id="hp">100</div><div class="bar"><div id="hpbar"></div></div></div>
+    <div class="box"><div class="k" data-t="kevlar">Armor</div><div class="n" id="armor">0</div><div class="gear"><i id="helm" hidden>HLM</i><i id="kitic" hidden>KIT</i><i id="hvy" hidden>HVY</i><i id="medic" hidden>MED</i><i id="nvgic" hidden>NVG</i><i id="drnic" hidden>DRN</i><i id="ksic" hidden></i></div><div id="money">$800</div></div>
+  </div>
+  <div class="br"><div id="slots"></div><div id="ammo">12<small>/48</small></div><div id="wname"></div><div id="heat" hidden><i></i></div><div id="nades"></div></div>
+  <div id="buyhint" hidden><kbd>B</kbd><span data-t="buy">Buy</span></div>
+  <div id="dead" hidden></div>
+</div>
+<div id="msg" hidden><b></b><span></span></div>
+<div id="recap" hidden></div>
+
+<div id="buy" class="overlay" hidden>
+  <div class="panel cham">
+    <div class="hd"><h2 data-t="buy">Buy</h2><div id="buymoney"></div><div class="sp"></div><button data-act="closebuy" data-t="close_b">Close (B)</button></div>
+    <div id="buytabs"></div>
+    <div id="buylist"></div>
+  </div>
+</div>
+
+<div id="end" class="overlay" hidden>
+  <div class="panel cham"><h2>Victory</h2><div class="score"></div><div class="kd"></div><div class="tokens"></div>
+    <div class="rank"><b></b><div><i></i></div></div>
+    <div class="row"><button class="on" data-act="again" data-t="again">Play again</button><button data-act="armory" data-t="armory">Armory</button><button data-act="menu" data-t="menu">Menu</button></div></div>
+</div>
+
+<div id="party" class="overlay" hidden>
+  <div class="panel cham">
+    <h2 data-t="party">Voice party</h2>
+    <div class="pcode">— — — —</div><div class="pstatus"></div>
+    <div class="pjoin"><button class="on" data-act="v:new">+ NEW</button><input id="pcodein" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="Party code"><button id="pjoinb" data-t="join">Join</button></div>
+    <div class="pleave" hidden><button data-act="v:leave" data-t="leave">Leave</button></div>
+    <ul class="ppeers"></ul>
+    <p class="note">Push-to-talk: hold <kbd>V</kbd> (left grip in VR). Voice goes directly between party members (peer-to-peer) and is never recorded. <b>Report</b> blocks a player on this device; to report abuse, email senkadir377@gmail.com with the party code and time.</p>
+    <button data-act="closeparty" data-t="menu">Menu</button>
+  </div>
+</div>
+
+<div id="cap"></div>
+<div id="logo" hidden><svg><use href="#afmark"/></svg><b>ALLFRONT</b><i>Tactical VR shooter · Meta Quest</i></div>
+<script src="js/peerjs.min.js" defer></script>
+<script type="module" src="js/license.js"></script>
+<script>
+document.getElementById('pjoinb').addEventListener('click',()=>{const v=document.getElementById('pcodein').value;document.dispatchEvent(new CustomEvent('af-join',{detail:v}));});
+if('serviceWorker' in navigator && !location.search.includes('capture')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
