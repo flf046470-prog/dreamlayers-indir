@@ -3,6 +3,7 @@
 // into the yard. Last crew standing wins the round; when the clock runs out the crew with more fighters left takes it.
 // Supply crates (earned in matches) drop weapon finishes. Original game; all names, map and art are original.
 import * as THREE from './three.module.js';
+import { createUnlock } from './unlock.js';
 import * as MAP from './map.js';
 import { initAudio, sfx, setListener, audioCtx } from './audio.js';
 import { loadAssets, makeGun, makeSoldier, makeNade, getAsset } from './models.js';
@@ -1495,7 +1496,10 @@ function setCam(p, look) {
 
 // ---------- main loop ----------
 let last = performance.now(), wristT = 0;
+// free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
+const UNLOCK = createUnlock({ id: 'hullgrave', title: 'HULLGRAVE', accent: '#ffd23f', trialSeconds: 600, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
 function update(dt) {
+  if (MODE === 'play' && UNLOCK.gate(dt, (game.state === 'live' || game.state === 'buy'))) return;
   game.t += dt;
   if (SPECTATE) director.clock = (director.clock || 0) + dt;
   if (game.state === 'buy') { game.buyT -= dt; if (game.buyT <= 0) { game.state = 'live'; toggleBuy(false); } }

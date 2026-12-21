@@ -4,6 +4,7 @@
 // your lantern, lit rooms, a burning flare. In the dark it is nearly blind — but the dark is where the cold kills you.
 // Original game: story, place, creature and all art are original.
 import * as THREE from './three.module.js';
+import { createUnlock } from './unlock.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
 import * as LV from './level.js';
@@ -1043,7 +1044,10 @@ function drawHTMLHud(dt) {
 
 // ---------- main loop ----------
 let wristT = 0;
+// free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
+const UNLOCK = createUnlock({ id: 'coldstar', title: 'COLDSTAR', accent: '#9fe3ff', trialSeconds: 480, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
 function update(dt) {
+  if (MODE === 'play' && UNLOCK.gate(dt, game.state === 'play')) return;
   game.t += dt;
   powerUpdate(dt);
   if (MODE === 'trailer' || MODE === 'pano' || MODE === 'attract') directorUpdate(dt);

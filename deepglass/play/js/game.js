@@ -3,6 +3,7 @@
 // something pale that came up out of the deep tank hunts by sound. Fuel the generator, raise the shutter, get out.
 // Original game: story, building, creature and all art are original.
 import * as THREE from './three.module.js';
+import { createUnlock } from './unlock.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
 import * as LV from './level.js';
@@ -966,7 +967,10 @@ function drawHTMLHud(dt) {
 
 // ---------- main loop ----------
 let last = performance.now(), wristT = 0;
+// free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
+const UNLOCK = createUnlock({ id: 'deepglass', title: 'DEEPGLASS', accent: '#5fe8d2', trialSeconds: 480, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
 function update(dt) {
+  if (MODE === 'play' && UNLOCK.gate(dt, game.state === 'play')) return;
   game.t += dt;
   powerUpdate(dt);
   if (MODE === 'trailer' || MODE === 'pano' || MODE === 'attract') directorUpdate(dt);

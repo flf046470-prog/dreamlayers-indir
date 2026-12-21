@@ -3,6 +3,7 @@
 // in under the wire to recover the station's tapes and broadcast them. Every alarm calls the thing they kept in Chamber A:
 // the Listener. It cannot see. It hears everything. Original game: story, place, creature and all art are original.
 import * as THREE from './three.module.js';
+import { createUnlock } from './unlock.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
 import * as LV from './level.js';
@@ -1138,7 +1139,10 @@ function drawHTMLHud(dt) {
 
 // ---------- main loop ----------
 let wristT = 0;
+// free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
+const UNLOCK = createUnlock({ id: 'hushfield', title: 'HUSHFIELD', accent: '#c8ff3c', trialSeconds: 480, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
 function update(dt) {
+  if (MODE === 'play' && UNLOCK.gate(dt, game.state === 'play')) return;
   game.t += dt;
   powerUpdate(dt);
   if (MODE === 'trailer' || MODE === 'pano' || MODE === 'attract') directorUpdate(dt);

@@ -3,6 +3,7 @@
 // strongroom's time lock with a thermal lance, fill the bags and reach the boat. Stay unseen for a quiet job; trip the alarm and it
 // becomes a firefight to the water. Original game: the place, names, layout and art are original; every gadget is a fictional prop.
 import * as THREE from './three.module.js';
+import { createUnlock } from './unlock.js';
 import * as MAP from './map.js';
 import { initAudio, sfx, setListener, audioCtx } from './audio.js';
 import { loadAssets, makeGun, makeSoldier, makeHostage, makeNade, getAsset, makeBag, makeLance, makeSecCam, makePir, makeItem } from './models.js';
@@ -1813,7 +1814,10 @@ function simulate(dt) {
   for (const e of ents) if (e.blind > 0) e.blind = Math.max(0, e.blind - dt);
   updateFx(dt); SK.tick(dt);
 }
+// free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
+const UNLOCK = createUnlock({ id: 'nightsafe', title: 'NIGHTSAFE', accent: '#e8a040', trialSeconds: 600, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
 function update(dt) {
+  if (MODE === 'play' && UNLOCK.gate(dt, (game.state === 'live' || game.state === 'plan'))) return;
   simulate(dt);
   if (SPECTATE) director.clock = (director.clock || 0) + dt;
   wrist.mesh.visible = !!me && !SPECTATE;

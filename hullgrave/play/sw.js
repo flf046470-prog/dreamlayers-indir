@@ -1,8 +1,8 @@
 // Offline cache: the game works without a connection after the first launch.
-const V = 'hullgrave-v2';
+const V = 'hullgrave-v3';
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll([
   './', './index.html', './manifest.webmanifest', './fonts/fonts.css',
-  './js/game.js', './js/skins.js', './js/armory.js', './js/skins_catalog.js', './js/map.js', './js/audio.js', './js/models.js', './js/three.module.js', './js/GLTFLoader.js', './js/BufferGeometryUtils.js', './js/RGBELoader.js', './js/SkeletonUtils.js',
+  './js/game.js', './js/unlock.js', './js/skins.js', './js/armory.js', './js/skins_catalog.js', './js/map.js', './js/audio.js', './js/models.js', './js/three.module.js', './js/GLTFLoader.js', './js/BufferGeometryUtils.js', './js/RGBELoader.js', './js/SkeletonUtils.js',
 ]).catch(() => {})).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
