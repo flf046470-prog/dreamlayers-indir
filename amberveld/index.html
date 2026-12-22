@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMBERVELD — VR savanna safari for Meta Quest</title>
+<meta name="description" content="Ride an open safari vehicle through living herds, wait in a thatched hide while elephants come to drink, climb to the lions&#x27; granite hill and drift in a balloon over the great migration. Photograph 24 savanna species and fill your field guide. One purchase, no in-app purchases, no ads.">
+<meta property="og:title" content="AMBERVELD"><meta property="og:description" content="Follow the golden herds.">
+<meta property="og:image" content="media/og.jpg">
+<link rel="icon" href="media/icon_512.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: a painted safari sign at the edge of the plain — amber light, red earth, one flat-topped tree.
+   IDEA: the page behaves like the game's own HUD: score strip, round timer, buy menu.
+   PICTURE: full-bleed captured gameplay video, then a 360° look around the yard.
+   COLOUR and TYPE: deep harbour night #2A1710, warm ink, teal team colour, rust for the enemy and the price; Barlow Condensed.
+   LAYOUT: video hero, HUD-like strip, features, gallery, 360 view, specs + controls, FAQ, footer. */
+:root{color-scheme:dark;--bg:#2A1710;--ink:#FFF4DC;--mut:#B99A78;--a:#F2A33A;--b:#C8432B;--line:rgba(243,237,226,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Zilla Slab","Hanken Grotesk","Arial Narrow",Arial,sans-serif}
+a{color:var(--a)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero video,.hero img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(42,23,16,.15) 0%,rgba(42,23,16,.25) 45%,var(--bg) 100%)}
+p.lede{max-width:34ch;font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:#EBD8B4;margin:0 0 26px;text-shadow:0 2px 12px rgba(0,0,0,.7)}p.lede:empty{display:none}
+.hero .wrap{padding-bottom:clamp(36px,7vh,80px);width:100%}
+h1{font-size:clamp(28px,7.6vw,112px);line-height:.86;margin:0;font-weight:700;letter-spacing:.02em;text-wrap:balance}
+.tag{font-size:clamp(22px,3vw,32px);font-weight:600;margin:12px 0 10px;max-width:30ch}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:12px 26px;border-radius:10px;background:var(--a);color:#2A1710;font-weight:700;font-size:22px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.note{margin:18px 0 0;color:var(--mut);font-size:17px;max-width:46ch}
+.price{font-size:24px;font-weight:800;color:var(--b);white-space:nowrap}
+.strip{border-block:1px solid var(--line);background:rgba(0,0,0,.25)}
+.strip ul{display:flex;flex-wrap:wrap;gap:8px 34px;list-style:none;margin:0;padding:16px 0;font-size:20px;font-weight:600}
+.strip li b{color:var(--a)}
+section{padding:clamp(48px,7vw,96px) 0}section.wrap{padding-top:clamp(40px,6vw,84px);padding-bottom:0}main>section.wrap:first-child{padding-top:clamp(28px,4vw,48px)}main{padding-bottom:clamp(48px,7vw,96px)}
+h2{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 22px;font-weight:700;text-wrap:balance}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;list-style:none;padding:0;margin:0}
+.feat li{border-top:3px solid var(--a);padding-top:16px}.feat li:nth-child(2){border-color:var(--b)}
+.feat h3{font-size:28px;margin:0 0 6px;line-height:1.1}.feat p{margin:0;color:var(--mut);font-size:19px}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start}
+.about p{font-size:19px;max-width:62ch;margin:0 0 14px}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.gallery figure{flex:0 0 min(86%,900px);margin:0;scroll-snap-align:start}
+.gallery img{width:100%;height:auto;display:block;border-radius:10px;aspect-ratio:16/9;object-fit:cover}
+.gnav{display:flex;gap:10px;margin-top:12px}.gnav button{min-width:48px;min-height:48px;border-radius:10px;border:0;background:rgba(243,237,226,.1);color:var(--ink);font-size:24px;cursor:pointer}
+.pano{position:relative;height:min(70vh,620px);border-radius:12px;overflow:hidden;background:#000;cursor:grab;touch-action:none}
+.pano canvas{width:100%;height:100%;display:block}
+.pano .hint{position:absolute;left:16px;bottom:14px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;font-size:17px;pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:19px}th,td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;width:38%;padding-right:16px}
+.controls{list-style:none;padding:0;margin:0;display:grid;gap:10px}.controls li{display:flex;gap:14px;align-items:center;font-size:19px}
+kbd{display:inline-block;min-width:110px;padding:4px 10px;border-radius:6px;background:rgba(242,163,58,.16);color:var(--ink);font:600 17px/1.4 "Hanken Grotesk",sans-serif;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-size:22px;font-weight:700}details p{color:var(--mut);margin:8px 0 0;font-size:19px}
+.trailer video{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;background:#000}
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:17px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <video autoplay muted loop playsinline poster="media/trailer_poster.jpg" src="media/hero_loop.mp4"></video>
+  <div class="wrap">
+    <h1>AMBERVELD</h1>
+    <p class="tag">Follow the golden herds.</p><p class="lede">Drive, wait, climb and drift across a golden savanna, and photograph the animals that live there.</p>
+    <div class="cta"><a class="btn" id="get" href="#get">Coming soon to Meta Quest</a><span class="price">$9.99</span><a class="btn ghost" href="#trailer">Watch trailer</a></div>
+    
+  </div>
+</header>
+<div class="strip"><div class="wrap"><ul><li><b>4</b> places</li><li><b>24</b> species</li><li><b>4</b> times of day</li><li><b>22</b> languages</li><li><b>0</b> in-app purchases</li></ul></div></div>
+<main>
+<section class="wrap"><ul class="feat"><li><h3>Four ways to see the wild</h3><p>An open safari vehicle, a waterhole hide, a lions&#x27; granite hill and a balloon at dawn.</p></li><li><h3>The great migration</h3><p>Hundreds of wildebeest and zebras move across the plain below your basket.</p></li><li><h3>A field camera</h3><p>Live viewfinder, zoom and a star grade for every shot. 24 species for your field guide.</p></li><li><h3>Light and weather</h3><p>Dawn, day, golden hour and night with fireflies. Clear skies or rain on the plain.</p></li><li><h3>Comfortable by design</h3><p>Teleport, snap turn, vignette and a seated mode. Captions for every sound. 22 languages.</p></li></ul></section>
+<section class="wrap trailer" id="trailer"><h2>Trailer</h2><video controls preload="metadata" poster="media/trailer_poster.jpg" src="media/trailer.mp4"></video></section>
+<section class="wrap about"><div><h2>Follow the golden herds.</h2><p>AMBERVELD is a fictional savanna reserve of golden grass, red earth and flat-topped acacias. You start at camp with your field guide open and choose where to go: the Game Drive, the Waterhole, Lion Rock or the Dawn Balloon. Then you choose the light, from dawn to night, and the weather: clear, or with rain on the plain.</p><p>There is no hunting, no danger and no hurry. Everything here is about watching. Let the vehicle follow the track by itself, or take the stick and stop whenever something steps out of the grass.</p><p>On the Game Drive you stand in the back of an open safari vehicle while zebras, giraffes, buffalo and elephants go about their day around the track. At the Waterhole you wait in a thatched hide as elephants, zebras and crowned cranes come to drink and hippos rest in the pool. Lion Rock is a sun-warmed granite hill where the pride sleeps on the slabs, baboons gather below and small red and blue agamas bask on the stones. The Dawn Balloon lifts you over hundreds of wildebeest and zebras on the move: feed the burner to rise, or let the air cool and sink closer to the herds.</p><p>Your field camera sits in your right hand with a live viewfinder and a zoom. Frame a subject and press the trigger. Each photo is graded from one to three stars, and the first photo of a species opens its page in your field guide, with a real fact and a hint for finding the next one. There are 24 species to document: large mammals, cats, birds, reptiles and the trees of the plain.</p><p>Animals behave in their own way. Grazers drift with the herd and part around your vehicle, cats rest on warm stone, hippos sink and rise, vultures circle high above. Every sound has an optional caption.</p><p>AMBERVELD is made for comfort: teleport and snap turn by default, gentle vehicle and balloon speeds, a comfort vignette and a seated mode in the settings. The menus are in 22 languages.</p><p>One purchase gets you everything. There are no in-app purchases, no ads, no accounts and no internet connection needed.</p></div>
+  <div><h2>Specs</h2><table><tr><th>Genre</th><td>Exploration, nature, photography</td></tr><tr><th>Players</th><td>Single player</td></tr><tr><th>Places</th><td>Game Drive, Waterhole, Lion Rock, Dawn Balloon</td></tr><tr><th>Comfort</th><td>Comfortable on foot (teleport and snap turn), Moderate in the vehicle and balloon</td></tr><tr><th>Controllers</th><td>Meta Quest Touch controllers</td></tr><tr><th>Play area</th><td>Standing or seated</td></tr><tr><th>Headsets</th><td>Meta Quest 2, Quest 3, Quest 3S, Quest Pro</td></tr><tr><th>Languages</th><td>22 (English, Turkish, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Swedish, Czech, Japanese, Korean, Chinese Simplified and Traditional, Arabic, Hindi, Indonesian, Thai, Vietnamese)</td></tr><tr><th>Internet</th><td>Not needed</td></tr><tr><th>Price</th><td>$9.99 one-time purchase. No in-app purchases, no ads.</td></tr></table></div></section>
+<section class="wrap"><h2>Screenshots</h2><div class="gallery" id="gal"><figure><img src="media/s01.jpg" alt="AMBERVELD screenshot 1" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s02.jpg" alt="AMBERVELD screenshot 2" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s03.jpg" alt="AMBERVELD screenshot 3" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s04.jpg" alt="AMBERVELD screenshot 4" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s05.jpg" alt="AMBERVELD screenshot 5" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s06.jpg" alt="AMBERVELD screenshot 6" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s07.jpg" alt="AMBERVELD screenshot 7" loading="lazy" width="2560" height="1440"></figure></div><div class="gnav"><button aria-label="Previous screenshot" data-g="-1">‹</button><button aria-label="Next screenshot" data-g="1">›</button></div></section>
+<section class="wrap"><h2>Look around the waterhole</h2><div class="pano" id="pano" data-src="media/pano_360.jpg"><canvas></canvas><div class="hint">Drag to look around in 360°</div></div></section>
+<section class="wrap cols"><div><h2>Controls</h2><ul class="controls"><li><kbd>Left stick (on foot)</kbd><span>Teleport (push forward, aim, release)</span></li><li><kbd>Left stick (vehicle)</kbd><span>Up to drive faster, down to stop</span></li><li><kbd>Left stick (balloon)</kbd><span>Up for the burner, down to descend</span></li><li><kbd>Right stick left / right</kbd><span>Snap turn</span></li><li><kbd>Right stick up / down</kbd><span>Camera zoom</span></li><li><kbd>B (right)</kbd><span>Raise or lower the camera</span></li><li><kbd>Right trigger</kbd><span>Take a photo</span></li><li><kbd>Y or Menu (left)</kbd><span>Open or close the field guide</span></li><li><kbd>X (left)</kbd><span>Torch on or off</span></li><li><kbd>Trigger on the field guide</kbd><span>Press buttons</span></li></ul></div><div><h2>FAQ</h2><details><summary>Are there in-app purchases?</summary><p>No. AMBERVELD is a one-time purchase. Everything is included, with no in-app purchases, ads or subscriptions.</p></details><details><summary>Is this a real place?</summary><p>The Amberveld reserve is fictional, inspired by the savannas of East Africa. The animals and trees are real species, and their field guide facts are real.</p></details><details><summary>Is there any hunting?</summary><p>No. You only carry a camera, and nothing in the reserve can hurt you.</p></details><details><summary>Will I get motion sick?</summary><p>You move by teleport and snap turn on foot, and the comfort vignette is on. The vehicle and the balloon move slowly, and you can stop the vehicle at any time. If moving rides bother you, start with the Waterhole or Lion Rock.</p></details><details><summary>Do I need an internet connection?</summary><p>No. Everything is on your headset.</p></details><details><summary>Which languages are supported?</summary><p>22 languages. The app picks your headset language and you can change it on the Settings page of the field guide.</p></details><details><summary>Does it collect my data?</summary><p>No. Your settings, field guide and photos stay on your headset. There are no accounts, analytics or ads.</p></details></div></section>
+</main>
+<footer><div class="wrap"><span>© Dream Layers Studio. AMBERVELD is an original game.</span><span>Fonts: <a href="https://fonts.google.com/specimen/Zilla+Slab">Zilla Slab</a> (OFL 1.1) · <a href="https://fonts.google.com/specimen/Hanken+Grotesk">Hanken Grotesk</a> (OFL 1.1) · <a href="https://fonts.google.com/noto">Noto Sans</a> (OFL 1.1)</span><span><a href="privacy.html">Privacy policy</a> · <a href="mailto:senkadir377@gmail.com">Support</a> (senkadir377@gmail.com)</span></div></footer>
+<script>
+{
+  const gal = document.getElementById('gal');
+  const go = d => { if (!gal) return; const w = gal.firstElementChild.getBoundingClientRect().width + 14; gal.scrollBy({left: d * w, behavior: 'smooth'}); };
+  document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => go(+b.dataset.g)));
+  if (gal) gal.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') go(1); if (ev.key === 'ArrowLeft') go(-1); });
+  // minimal WebGL 360° viewer (no libraries)
+  const box = document.getElementById('pano');
+  if (box) {
+    const cv = box.querySelector('canvas'), gl = cv.getContext('webgl');
+    const img = new Image(); img.src = box.dataset.src;
+    let yaw = 0.0, pitch = 0, fov = 1.25, drag = null, auto = true;
+    const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+    const fs = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,fov,asp;void main(){vec3 d=normalize(vec3(v.x*tan(fov/2.)*asp,v.y*tan(fov/2.),-1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(lon/6.2831853+.5,.5-lat/3.1415927));}';
+    if (gl) {
+      const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const U = n => gl.getUniformLocation(pr, n);
+      img.onload = () => {
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const draw = () => {
+          const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio;
+          if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+          gl.viewport(0, 0, w, h);
+          if (auto && !still) yaw += 0.0012;
+          gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.uniform1f(U('asp'), w / h);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(draw);
+        }; draw();
+      };
+      box.addEventListener('pointerdown', ev => { drag = [ev.clientX, ev.clientY, yaw, pitch]; auto = false; box.setPointerCapture(ev.pointerId); });
+      box.addEventListener('pointermove', ev => { if (!drag) return; yaw = drag[2] - (ev.clientX - drag[0]) * 0.005; pitch = Math.max(-1.4, Math.min(1.4, drag[3] + (ev.clientY - drag[1]) * 0.005)); });
+      box.addEventListener('pointerup', () => drag = null);
+      box.addEventListener('wheel', ev => { ev.preventDefault(); fov = Math.max(0.6, Math.min(1.8, fov + ev.deltaY * 0.001)); }, {passive: false});
+    }
+  }
+}
+</script>
+</body>
+</html>
