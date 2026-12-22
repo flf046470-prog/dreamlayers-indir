@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORALUME — VR coral reef dive for Meta Quest</title>
+<meta name="description" content="Drift over a living coral reef in a warm, clear sea. Glide with turtles in a seagrass lagoon, float through a coral garden full of fish, hang at the edge of the blue while manta rays turn overhead, and dive at night when the plankton glows. Photograph 24 reef species and fill your dive log. One purchase, no in-app purchases, no ads.">
+<meta property="og:title" content="CORALUME"><meta property="og:description" content="Light under water.">
+<meta property="og:image" content="media/og.jpg">
+<link rel="icon" href="media/icon_512.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: a dive log written on a warm afternoon — salt, sun on sand, one orange anemone.
+   IDEA: the page behaves like the game's own HUD: score strip, round timer, buy menu.
+   PICTURE: full-bleed captured gameplay video, then a 360° look around the yard.
+   COLOUR and TYPE: deep harbour night #06243A, warm ink, teal team colour, rust for the enemy and the price; Barlow Condensed.
+   LAYOUT: video hero, HUD-like strip, features, gallery, 360 view, specs + controls, FAQ, footer. */
+:root{color-scheme:dark;--bg:#06243A;--ink:#F3F7F4;--mut:#8fb3bd;--a:#FF6F59;--b:#39C2C9;--line:rgba(243,237,226,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Figtree","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Syne","Figtree","Arial Narrow",Arial,sans-serif}
+a{color:var(--a)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero video,.hero img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,36,58,.15) 0%,rgba(6,36,58,.25) 45%,var(--bg) 100%)}
+p.lede{max-width:34ch;font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:#cfe3e6;margin:0 0 26px;text-shadow:0 2px 12px rgba(0,0,0,.7)}p.lede:empty{display:none}
+.hero .wrap{padding-bottom:clamp(36px,7vh,80px);width:100%}
+h1{font-size:clamp(64px,13vw,168px);line-height:.86;margin:0;font-weight:800;letter-spacing:.02em;text-wrap:balance}
+.tag{font-size:clamp(22px,3vw,32px);font-weight:600;margin:12px 0 10px;max-width:30ch}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:12px 26px;border-radius:10px;background:var(--a);color:#06243A;font-weight:700;font-size:22px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.note{margin:18px 0 0;color:var(--mut);font-size:17px;max-width:46ch}
+.price{font-size:24px;font-weight:800;color:var(--b);white-space:nowrap}
+.strip{border-block:1px solid var(--line);background:rgba(0,0,0,.25)}
+.strip ul{display:flex;flex-wrap:wrap;gap:8px 34px;list-style:none;margin:0;padding:16px 0;font-size:20px;font-weight:600}
+.strip li b{color:var(--a)}
+section{padding:clamp(48px,7vw,96px) 0}section.wrap{padding-top:clamp(40px,6vw,84px);padding-bottom:0}main>section.wrap:first-child{padding-top:clamp(28px,4vw,48px)}main{padding-bottom:clamp(48px,7vw,96px)}
+h2{font-size:clamp(36px,5vw,52px);line-height:1.05;margin:0 0 22px;font-weight:800;text-wrap:balance}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;list-style:none;padding:0;margin:0}
+.feat li{border-top:3px solid var(--a);padding-top:16px}.feat li:nth-child(2){border-color:var(--b)}
+.feat h3{font-size:28px;margin:0 0 6px;line-height:1.1}.feat p{margin:0;color:var(--mut);font-size:19px}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:start}
+.about p{font-size:19px;max-width:62ch;margin:0 0 14px}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.gallery figure{flex:0 0 min(86%,900px);margin:0;scroll-snap-align:start}
+.gallery img{width:100%;height:auto;display:block;border-radius:10px;aspect-ratio:16/9;object-fit:cover}
+.gnav{display:flex;gap:10px;margin-top:12px}.gnav button{min-width:48px;min-height:48px;border-radius:10px;border:0;background:rgba(243,237,226,.1);color:var(--ink);font-size:24px;cursor:pointer}
+.pano{position:relative;height:min(70vh,620px);border-radius:12px;overflow:hidden;background:#000;cursor:grab;touch-action:none}
+.pano canvas{width:100%;height:100%;display:block}
+.pano .hint{position:absolute;left:16px;bottom:14px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:8px;font-size:17px;pointer-events:none}
+table{border-collapse:collapse;width:100%;font-size:19px}th,td{text-align:left;padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;width:38%;padding-right:16px}
+.controls{list-style:none;padding:0;margin:0;display:grid;gap:10px}.controls li{display:flex;gap:14px;align-items:center;font-size:19px}
+kbd{display:inline-block;min-width:110px;padding:4px 10px;border-radius:6px;background:rgba(57,194,201,.16);color:var(--ink);font:600 17px/1.4 "Figtree",sans-serif;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:48px}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-size:22px;font-weight:700}details p{color:var(--mut);margin:8px 0 0;font-size:19px}
+.trailer video{width:100%;border-radius:12px;display:block;aspect-ratio:16/9;background:#000}
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mut);font-size:17px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:820px){.about{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <video autoplay muted loop playsinline poster="media/trailer_poster.jpg" src="media/hero_loop.mp4"></video>
+  <div class="wrap">
+    <h1>CORALUME</h1>
+    <p class="tag">Light under water.</p><p class="lede">Float weightless over a living coral reef, and photograph the animals that live there.</p>
+    <div class="cta"><a class="btn" id="get" href="#get">Coming soon to Meta Quest</a><span class="price">$9.99</span><a class="btn ghost" href="#trailer">Watch trailer</a></div>
+    
+  </div>
+</header>
+<div class="strip"><div class="wrap"><ul><li><b>4</b> dive sites</li><li><b>24</b> species</li><li><b>4</b> times of day</li><li><b>22</b> languages</li><li><b>0</b> in-app purchases</li></ul></div></div>
+<main>
+<section class="wrap"><ul class="feat"><li><h3>Four dive sites</h3><p>A seagrass lagoon, a coral garden, a reef wall over deep blue and a glowing night dive.</p></li><li><h3>An underwater camera</h3><p>Live viewfinder, zoom and a star grade for every shot. 24 species to document in your dive log.</p></li><li><h3>Weightless and calm</h3><p>No air limit, no danger. Glide to a spot, or swim with your own arm strokes.</p></li><li><h3>Light and water</h3><p>Dawn to night, crystal clear or rolling surge. Sun shafts and caustics on the sand.</p></li><li><h3>Comfortable by design</h3><p>Point-and-glide, snap turn, vignette and a seated mode. Captions for every sound. 22 languages.</p></li></ul></section>
+<section class="wrap trailer" id="trailer"><h2>Trailer</h2><video controls preload="metadata" poster="media/trailer_poster.jpg" src="media/trailer.mp4"></video></section>
+<section class="wrap about"><div><h2>Light under water.</h2><p>CORALUME takes you to Halané Atoll, a fictional ring of reef in a warm tropical sea. You start floating in the lagoon with your dive log open and choose where to dive: the Lagoon, the Coral Garden, Manta Point or the Night Glow dive. Then you choose the light, from dawn to night, and the visibility: crystal clear or with a rolling surge.</p><p>There is no air gauge, no danger and no hurry. You are weightless. Point and glide to a spot you choose, or pull both arms back to swim, rise and sink gently with the right stick, and let the reef come to you. Sunlight ripples across the sand and shafts of light move through the water above you.</p><p>The Lagoon is shallow and bright, with seagrass meadows where green turtles graze and eagle rays glide over the sand. The Coral Garden is the heart of the reef: staghorn thickets, table corals, sea fans and anemones with their clownfish, and clouds of small fish. At Manta Point the reef drops away into deep blue. Reef sharks patrol the edge and manta rays turn slowly overhead. On the Night Glow dive your torch finds octopus, cuttlefish and morays, and every movement stirs glowing plankton.</p><p>Your underwater camera sits in your right hand with a live viewfinder and a zoom. Frame a subject and press the trigger. Each photo is graded from one to three stars, and the first photo of a species opens its page in your dive log, with a real fact and a hint for finding the next one. There are 24 species to document: reef fish, sharks and rays, a turtle, cephalopods, invertebrates and the corals themselves.</p><p>Every animal has its own behaviour. Clownfish never stray from their anemone, parrotfish crunch coral, groupers hover in the shade, morays watch from their holes and fish keep their distance if you rush at them. The soundscape is built from the crackle of a living reef, and every sound has an optional caption.</p><p>CORALUME is made for comfort: point-and-glide and snap turn by default, with smooth swimming, smooth turning, a comfort vignette and a seated mode in the settings. The menus are in 22 languages.</p><p>One purchase gets you everything. There are no in-app purchases, no ads, no accounts and no internet connection needed.</p></div>
+  <div><h2>Specs</h2><table><tr><th>Genre</th><td>Exploration, nature, photography</td></tr><tr><th>Players</th><td>Single player</td></tr><tr><th>Dive sites</th><td>The Lagoon, Coral Garden, Manta Point, Night Glow</td></tr><tr><th>Comfort</th><td>Comfortable (point-and-glide and snap turn by default; smooth options)</td></tr><tr><th>Controllers</th><td>Meta Quest Touch controllers</td></tr><tr><th>Play area</th><td>Standing or seated</td></tr><tr><th>Headsets</th><td>Meta Quest 2, Quest 3, Quest 3S, Quest Pro</td></tr><tr><th>Languages</th><td>22 (English, Turkish, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Swedish, Czech, Japanese, Korean, Chinese Simplified and Traditional, Arabic, Hindi, Indonesian, Thai, Vietnamese)</td></tr><tr><th>Internet</th><td>Not needed</td></tr><tr><th>Price</th><td>$9.99 one-time purchase. No in-app purchases, no ads.</td></tr></table></div></section>
+<section class="wrap"><h2>Screenshots</h2><div class="gallery" id="gal"><figure><img src="media/s01.jpg" alt="CORALUME screenshot 1" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s02.jpg" alt="CORALUME screenshot 2" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s03.jpg" alt="CORALUME screenshot 3" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s04.jpg" alt="CORALUME screenshot 4" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s05.jpg" alt="CORALUME screenshot 5" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s06.jpg" alt="CORALUME screenshot 6" loading="lazy" width="2560" height="1440"></figure><figure><img src="media/s07.jpg" alt="CORALUME screenshot 7" loading="lazy" width="2560" height="1440"></figure></div><div class="gnav"><button aria-label="Previous screenshot" data-g="-1">‹</button><button aria-label="Next screenshot" data-g="1">›</button></div></section>
+<section class="wrap"><h2>Look around the coral garden</h2><div class="pano" id="pano" data-src="media/pano_360.jpg"><canvas></canvas><div class="hint">Drag to look around in 360°</div></div></section>
+<section class="wrap cols"><div><h2>Controls</h2><ul class="controls"><li><kbd>Left stick</kbd><span>Glide (push forward, aim, release)</span></li><li><kbd>Right stick left / right</kbd><span>Snap turn</span></li><li><kbd>Right stick up / down</kbd><span>Rise or sink</span></li><li><kbd>B (right)</kbd><span>Raise or lower the camera</span></li><li><kbd>Right trigger</kbd><span>Take a photo</span></li><li><kbd>Y or Menu (left)</kbd><span>Open or close the dive log</span></li><li><kbd>X (left)</kbd><span>Dive torch on or off</span></li><li><kbd>Both grips + pull back</kbd><span>Swim with arm strokes</span></li><li><kbd>Trigger on the dive log</kbd><span>Press buttons</span></li></ul></div><div><h2>FAQ</h2><details><summary>Are there in-app purchases?</summary><p>No. CORALUME is a one-time purchase. Everything is included, with no in-app purchases, ads or subscriptions.</p></details><details><summary>Is this a real place?</summary><p>Halané Atoll is fictional, inspired by Indo-Pacific coral reefs. The animals and corals are real species, and their dive log facts are real.</p></details><details><summary>Do I need to know how to dive?</summary><p>No. There is no air gauge and nothing can go wrong. You float weightlessly and move at your own pace.</p></details><details><summary>Will I get motion sick?</summary><p>CORALUME starts with point-and-glide and snap turn, and the comfort vignette is on. You can also play seated. Smooth swimming and turning are optional.</p></details><details><summary>Do I need an internet connection?</summary><p>No. Everything is on your headset.</p></details><details><summary>Which languages are supported?</summary><p>22 languages. The app picks your headset language and you can change it in the dive log&#x27;s Settings page.</p></details><details><summary>Does it collect my data?</summary><p>No. Your settings, dive log and photos stay on your headset. There are no accounts, analytics or ads.</p></details></div></section>
+</main>
+<footer><div class="wrap"><span>© Dream Layers Studio. CORALUME is an original game.</span><span>Fonts: <a href="https://fonts.google.com/specimen/Syne">Syne</a> (OFL 1.1) · <a href="https://fonts.google.com/specimen/Figtree">Figtree</a> (OFL 1.1) · <a href="https://fonts.google.com/noto">Noto Sans</a> (OFL 1.1)</span><span><a href="privacy.html">Privacy policy</a> · <a href="mailto:senkadir377@gmail.com">Support</a> (senkadir377@gmail.com)</span></div></footer>
+<script>
+{
+  const gal = document.getElementById('gal');
+  const go = d => { if (!gal) return; const w = gal.firstElementChild.getBoundingClientRect().width + 14; gal.scrollBy({left: d * w, behavior: 'smooth'}); };
+  document.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => go(+b.dataset.g)));
+  if (gal) gal.addEventListener('keydown', ev => { if (ev.key === 'ArrowRight') go(1); if (ev.key === 'ArrowLeft') go(-1); });
+  // minimal WebGL 360° viewer (no libraries)
+  const box = document.getElementById('pano');
+  if (box) {
+    const cv = box.querySelector('canvas'), gl = cv.getContext('webgl');
+    const img = new Image(); img.src = box.dataset.src;
+    let yaw = 0.0, pitch = 0, fov = 1.25, drag = null, auto = true;
+    const vs = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+    const fs = 'precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,fov,asp;void main(){vec3 d=normalize(vec3(v.x*tan(fov/2.)*asp,v.y*tan(fov/2.),-1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));gl_FragColor=texture2D(t,vec2(lon/6.2831853+.5,.5-lat/3.1415927));}';
+    if (gl) {
+      const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      const U = n => gl.getUniformLocation(pr, n);
+      img.onload = () => {
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const draw = () => {
+          const w = cv.clientWidth * devicePixelRatio, h = cv.clientHeight * devicePixelRatio;
+          if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+          gl.viewport(0, 0, w, h);
+          if (auto && !still) yaw += 0.0012;
+          gl.uniform1f(U('yaw'), yaw); gl.uniform1f(U('pitch'), pitch); gl.uniform1f(U('fov'), fov); gl.uniform1f(U('asp'), w / h);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); requestAnimationFrame(draw);
+        }; draw();
+      };
+      box.addEventListener('pointerdown', ev => { drag = [ev.clientX, ev.clientY, yaw, pitch]; auto = false; box.setPointerCapture(ev.pointerId); });
+      box.addEventListener('pointermove', ev => { if (!drag) return; yaw = drag[2] - (ev.clientX - drag[0]) * 0.005; pitch = Math.max(-1.4, Math.min(1.4, drag[3] + (ev.clientY - drag[1]) * 0.005)); });
+      box.addEventListener('pointerup', () => drag = null);
+      box.addEventListener('wheel', ev => { ev.preventDefault(); fov = Math.max(0.6, Math.min(1.8, fov + ev.deltaY * 0.001)); }, {passive: false});
+    }
+  }
+}
+</script>
+</body>
+</html>
