@@ -122,7 +122,7 @@ body.capture #hud,body.capture .overlay,body.capture #msg{display:none!important
 <div id="cap"></div>
 <div id="logo" hidden><b>TAILWIND</b><i>Tactical VR shooter · Meta Quest</i></div>
 
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/start.js"></script>
 <script>if('serviceWorker' in navigator && !location.search.includes('capture')) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 // Store gate. ALLFRONT is a free download on the Meta Horizon Store with a one-time 'Full Game' add-on. The game runs in
 // the installed app (the Digital Goods API exists only there); a normal browser gets a page that points to the Store.
+import { startGame } from './start.js';
 const STORE_URL = 'https://www.meta.com/experiences/';   // TODO when the app id exists: 'https://www.meta.com/experiences/<APP_ID>/'
 const DEV_HOSTS = ['localhost', '127.0.0.1'];             // local builds only: trailer capture, store art, tests
 
@@ -23,6 +24,6 @@ function showLock() {
 
 (async () => {
   const dev = DEV_HOSTS.includes(location.hostname) && !new URLSearchParams(location.search).has('storelock');
-  if (dev || storeLicensed()) await import('./game.js');
+  if (dev || storeLicensed()) await startGame();
   else showLock();
 })();
