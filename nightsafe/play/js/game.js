@@ -3,6 +3,7 @@
 // strongroom's time lock with a thermal lance, fill the bags and reach the boat. Stay unseen for a quiet job; trip the alarm and it
 // becomes a firefight to the water. Original game: the place, names, layout and art are original; every gadget is a fictional prop.
 import * as THREE from './three.module.js';
+import { createVRBoot } from './vrboot.js';
 import { createUnlock } from './unlock.js';
 import * as MAP from './map.js';
 import { initAudio, sfx, setListener, audioCtx } from './audio.js';
@@ -1815,7 +1816,7 @@ function simulate(dt) {
   updateFx(dt); SK.tick(dt);
 }
 // free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
-const UNLOCK = createUnlock({ id: 'nightsafe', title: 'NIGHTSAFE', accent: '#e8a040', trialSeconds: 600, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
+const UNLOCK = createUnlock({ id: 'nightsafe', title: 'NIGHTSAFE', accent: '#e8a040', trialSeconds: 600, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR(), vr: () => renderer.xr.isPresenting ? { THREE, renderer, camera, rig } : null });
 function update(dt) {
   if (MODE === 'play' && UNLOCK.gate(dt, (game.state === 'live' || game.state === 'plan'))) return;
   simulate(dt);
@@ -1923,8 +1924,8 @@ for (let i = 0; i < 2; i++) {
 async function enterVR() {
   initAudio();
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-    await renderer.xr.setSession(session);
+    const early = await BOOT.take(), session = early || await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    if (!early) await renderer.xr.setSession(session);
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.add(msgP.mesh);
     if (viewGunKey) setViewGun(viewGunKey);
     $('menu').hidden = true;
@@ -1939,6 +1940,7 @@ if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { i
 // ---------- boot ----------
 let baked = null;
 resize();
+const BOOT = createVRBoot({ THREE, renderer, camera, rig, title: 'NIGHTSAFE', accent: '#e8a040' });
 (async () => {
   $('loadbar').style.width = '15%';
   baked = await MAP.loadBaked(scene);

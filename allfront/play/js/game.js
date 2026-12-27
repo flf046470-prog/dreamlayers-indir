@@ -3,6 +3,7 @@
 // (5v5 rounds, last team standing) and Team Deathmatch (respawns, first to the kill limit). Supply crates are earned only by
 // playing. Original game; all names, maps and art are original.
 import * as THREE from './three.module.js';
+import { createVRBoot } from './vrboot.js';
 import { createUnlock } from './unlock.js';
 import { MAPS, MAP_BY_ID, mapAssetBase, normalise } from './maps.js';
 import { WEAPONS, CATS } from './weapons.js';
@@ -2361,7 +2362,7 @@ function updateADS(dt) {
 }
 
 // lobby selection (kept between sessions)
-const lobby = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('allfront_lobby') || '{}'); } catch (e) { } return { map: MAP_BY_ID[s.map] ? s.map : 'saltwell', gm: ['defuse', 'elim', 'tdm', 'dom', 'exfil', 'gungame', 'holdout', 'range'].includes(s.gm) ? s.gm : 'defuse', level: DIFF[s.level] ? s.level : 'hard' }; })();
+const lobby = (() => { let s = {}; try { s = JSON.parse(localStorage.getItem('allfront_lobby') || '{}'); } catch (e) { } return { map: MAP_BY_ID[s.map] ? s.map : 'saltwell', gm: ['defuse', 'elim', 'tdm', 'dom', 'exfil', 'gungame', 'holdout', 'range'].includes(s.gm) ? s.gm : 'tdm', level: DIFF[s.level] ? s.level : 'hard' }; })();
 const saveLobby = () => { try { localStorage.setItem('allfront_lobby', JSON.stringify(lobby)); } catch (e) { } };
 let buyTab = 'gear';
 function btnP(label, x, y, w, h, action, opt = {}) {
@@ -2489,6 +2490,7 @@ function placeMenu(dist = 2) {
 }
 const ray = new THREE.Raycaster();
 function pointerUpdate(trig) {
+  if (UNLOCK.open) { pointerLine.visible = false; edge('menutrig', trig); return; }   // the unlock board has its own pointer
   if (!ctrl.right || !menuP.mesh.parent) return;
   const o = ctrl.right.getWorldPosition(new THREE.Vector3()), d = new THREE.Vector3(0, 0, -1).applyQuaternion(ctrl.right.getWorldQuaternion(new THREE.Quaternion()));
   ray.set(o, d);
@@ -2502,7 +2504,7 @@ function pointerUpdate(trig) {
 }
 // free tier: the Firing Range and Team Deathmatch on Saltwell; everything else is the one-time 'Full Game' add-on
 const FREE_MAPS = ['saltwell'], FREE_MODES = ['tdm', 'range'];
-const UNLOCK = createUnlock({ id: 'allfront', title: 'ALLFRONT', accent: '#ff6b1a', trialSeconds: 0, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR(), onUnlock: () => { if (game.state === 'menu') refreshLobby(); } });
+const UNLOCK = createUnlock({ id: 'allfront', title: 'ALLFRONT', accent: '#ff6b1a', trialSeconds: 0, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR(), vr: () => renderer.xr.isPresenting ? { THREE, renderer, camera, rig } : null, free: { run: () => { lobby.map = 'saltwell'; lobby.gm = 'tdm'; menuAction('play'); } }, onUnlock: () => { if (game.state === 'menu') refreshLobby(); } });
 const lockedPick = () => !UNLOCK.full && MODE === 'play' && (!FREE_MODES.includes(lobby.gm) || (lobby.gm !== 'range' && !FREE_MAPS.includes(lobby.map)));
 async function startMatch() {
   saveLobby(); GM = lobby.gm; lastLevel = lobby.level;
@@ -3246,8 +3248,8 @@ for (let i = 0; i < 2; i++) {
 async function enterVR() {
   initAudio();
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-    await renderer.xr.setSession(session);
+    const early = await BOOT.take(), session = early || await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    if (!early) await renderer.xr.setSession(session);
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.add(msgP.mesh);
     if (viewGunKey) setViewGun(viewGunKey);
     document.getElementById('menu').hidden = true;
@@ -3261,6 +3263,7 @@ if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { i
 
 // ---------- boot ----------
 resize();
+const BOOT = createVRBoot({ THREE, renderer, camera, rig, title: 'ALLFRONT', accent: '#ff6b1a' });
 (async () => {
   I18N.initLang(); if (CAPTURE) I18N.setLang('en'); applyLangHTML();   // captures (trailer, store art) are always in English
   $('loadbar').style.width = '10%';

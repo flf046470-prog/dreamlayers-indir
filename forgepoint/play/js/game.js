@@ -1,5 +1,6 @@
 // FORGEPOINT — 4v4 gun-progression team deathmatch in a steel foundry. Every kill moves you to the next of 13 weapons. Original game; all names, map and art are original.
 import * as THREE from './three.module.js';
+import { createVRBoot } from './vrboot.js';
 import * as MAP from './map.js';
 import { initAudio, sfx, setListener, audioCtx } from './audio.js';
 import { loadAssets, makeGun, makeSoldier, makeCharge, getAsset } from './models.js';
@@ -899,8 +900,8 @@ for (let i = 0; i < 2; i++) {
 async function enterVR() {
   initAudio();
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-    await renderer.xr.setSession(session);
+    const early = await BOOT.take(), session = early || await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    if (!early) await renderer.xr.setSession(session);
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.add(msgP.mesh);
     if (viewGunKey) setViewGun(viewGunKey);
     document.getElementById('menu').hidden = true;
@@ -914,6 +915,7 @@ if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { i
 
 // ---------- boot ----------
 resize();
+const BOOT = createVRBoot({ THREE, renderer, camera, rig, title: 'FORGEPOINT', accent: '#ff8a2a' });
 (async () => {
   $('loadbar').style.width = '10%';
   try {

@@ -3,6 +3,7 @@
 // into the yard. Last crew standing wins the round; when the clock runs out the crew with more fighters left takes it.
 // Supply crates (earned in matches) drop weapon finishes. Original game; all names, map and art are original.
 import * as THREE from './three.module.js';
+import { createVRBoot } from './vrboot.js';
 import { createUnlock } from './unlock.js';
 import * as MAP from './map.js';
 import { initAudio, sfx, setListener, audioCtx } from './audio.js';
@@ -1497,7 +1498,7 @@ function setCam(p, look) {
 // ---------- main loop ----------
 let last = performance.now(), wristT = 0;
 // free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
-const UNLOCK = createUnlock({ id: 'hullgrave', title: 'HULLGRAVE', accent: '#ffd23f', trialSeconds: 600, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
+const UNLOCK = createUnlock({ id: 'hullgrave', title: 'HULLGRAVE', accent: '#ffd23f', trialSeconds: 600, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR(), vr: () => renderer.xr.isPresenting ? { THREE, renderer, camera, rig } : null });
 function update(dt) {
   if (MODE === 'play' && UNLOCK.gate(dt, (game.state === 'live' || game.state === 'buy'))) return;
   game.t += dt;
@@ -1629,8 +1630,8 @@ for (let i = 0; i < 2; i++) {
 async function enterVR() {
   initAudio();
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-    await renderer.xr.setSession(session);
+    const early = await BOOT.take(), session = early || await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    if (!early) await renderer.xr.setSession(session);
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.add(msgP.mesh);
     if (viewGunKey) setViewGun(viewGunKey);
     document.getElementById('menu').hidden = true;
@@ -1644,6 +1645,7 @@ if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { i
 
 // ---------- boot ----------
 resize();
+const BOOT = createVRBoot({ THREE, renderer, camera, rig, title: 'HULLGRAVE', accent: '#ffd23f' });
 (async () => {
   $('loadbar').style.width = '10%';
   try {

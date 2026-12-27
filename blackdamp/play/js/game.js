@@ -3,6 +3,7 @@
 // Find the hidden fuses, restore the substation, ring the shaft signal and stay alive until the cage comes down.
 // Original game: story, mine, creature and all art are original.
 import * as THREE from './three.module.js';
+import { createVRBoot } from './vrboot.js';
 import { createUnlock } from './unlock.js';
 import { GLTFLoader } from './GLTFLoader.js';
 import { mergeGeometries } from './BufferGeometryUtils.js';
@@ -980,7 +981,7 @@ function drawHTMLHud(dt) {
 // ---------- main loop ----------
 let last = performance.now(), wristT = 0;
 // free trial, then the one-time 'Full Game' add-on from the Meta Horizon Store (see unlock.js)
-const UNLOCK = createUnlock({ id: 'blackdamp', title: 'BLACKDAMP', accent: '#d6a050', trialSeconds: 480, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR() });
+const UNLOCK = createUnlock({ id: 'blackdamp', title: 'BLACKDAMP', accent: '#d6a050', trialSeconds: 480, endXR: () => renderer.xr.getSession() && renderer.xr.getSession().end(), enterVR: () => enterVR(), vr: () => renderer.xr.isPresenting ? { THREE, renderer, camera, rig } : null });
 function update(dt) {
   if (MODE === 'play' && UNLOCK.gate(dt, game.state === 'play')) return;
   game.t += dt;
@@ -1121,8 +1122,8 @@ for (let i = 0; i < 2; i++) {
 async function enterVR() {
   initAudio(); startAmbience();
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
-    await renderer.xr.setSession(session);
+    const early = await BOOT.take(), session = early || await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+    if (!early) await renderer.xr.setSession(session);
     camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0); camera.add(msgP.mesh); dustMat.uniforms.uScale.value = 9;
     $('menu').hidden = true; $('hud').hidden = true;
     if (game.state === 'play') placePlayer(P.x, P.z, P.yaw); else showMainMenu();
@@ -1303,6 +1304,7 @@ function setCam(x, y, z, lx, ly, lz) {
 
 // ---------- boot ----------
 resize();
+const BOOT = createVRBoot({ THREE, renderer, camera, rig, title: 'BLACKDAMP', accent: '#d6a050' });
 (async () => {
   $('loadbar').style.width = '5%';
   await LV.loadLevel(scene, 'assets/', p => $('loadbar').style.width = (5 + p * 70) + '%');
